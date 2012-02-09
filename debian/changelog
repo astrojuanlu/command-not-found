@@ -1,3 +1,11 @@
+command-not-found (0.2.46ubuntu3) UNRELEASED; urgency=low
+
+  * Check for the always-present sudo group first, so that checking for
+    'admin' on new installs doesn't raise a key error by mistake.
+    LP: #893842.
+
+ -- Steve Langasek <steve.langasek@ubuntu.com>  Thu, 09 Feb 2012 14:45:45 -0800
+
 command-not-found (0.2.46ubuntu2) precise; urgency=low
 
   * use dh8 and simplify rules file
