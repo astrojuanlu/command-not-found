@@ -1,3 +1,10 @@
+command-not-found (0.2.46ubuntu4) UNRELEASED; urgency=low
+
+  * Fix debian/rules to work correctly when we're not building arch-indep
+    packages.
+
+ -- Steve Langasek <steve.langasek@ubuntu.com>  Thu, 09 Feb 2012 23:19:11 +0000
+
 command-not-found (0.2.46ubuntu3) precise; urgency=low
 
   * Check for the always-present sudo group first, so that checking for
