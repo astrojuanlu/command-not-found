@@ -1,3 +1,10 @@
+command-not-found (0.2.46ubuntu5) precise; urgency=low
+
+  * scan.data:
+    - updated to current precise
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Thu, 23 Feb 2012 18:06:00 +0100
+
 command-not-found (0.2.46ubuntu4) precise; urgency=low
 
   * Fix debian/rules to work correctly when we're not building arch-indep
