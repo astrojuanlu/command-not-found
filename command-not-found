@@ -9,9 +9,13 @@ __version__ = "0.2.44"
 BUG_REPORT_URL = "https://bugs.launchpad.net/command-not-found/+filebug"
 
 try:
+    import sys
+    if sys.path and sys.path[0] == '/usr/lib':
+        # Avoid ImportError noise due to odd installation location.
+        sys.path.pop(0)
+
     import gettext
     import locale
-    import sys
     from optparse import OptionParser
 
     from CommandNotFound.util import crash_guard
