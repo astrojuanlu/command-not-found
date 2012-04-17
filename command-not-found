@@ -17,6 +17,7 @@ try:
     from CommandNotFound.util import crash_guard
     from CommandNotFound import CommandNotFound
 except KeyboardInterrupt:
+    import sys
     sys.exit(127)
 
 
