@@ -3,13 +3,20 @@ Section: admin
 Priority: optional
 Maintainer: Michael Vogt <michael.vogt@ubuntu.com>
 XSBC-Original-Maintainer: Zygmunt Krynicki <zkrynicki@gmail.com>
-Build-Depends: debhelper (>= 8), python, python-dev (>= 2.6.6-3~), devscripts, intltool, python-apt, python-gdbm
+Build-Depends: debhelper (>= 8), 
+               python, 
+               python-dev (>= 2.6.6-3~),
+               devscripts, 
+               intltool, 
+               python3-apt,
+               python3-gdbm,
+               python3-distutils-extra
 Standards-Version: 3.7.2
 XS-Vcs-Bzr: http://launchpad.net/~ubuntu-core-dev/command-not-found/ubuntu
 
 Package: command-not-found
 Architecture: all
-Depends: ${python:Depends}, ${misc:Depends}, python-apt, command-not-found-data, python-gdbm, lsb-release
+Depends: ${python:Depends}, ${misc:Depends}, python3-apt, command-not-found-data, python3-gdbm, lsb-release
 Description: Suggest installation of packages in interactive bash sessions
  This package will install a handler for command_not_found that looks up
  programs not currently installed but available from the repositories.

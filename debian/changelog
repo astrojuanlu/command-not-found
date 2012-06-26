@@ -1,3 +1,10 @@
+command-not-found (0.3ubuntu2) UNRELEASEDquantal; urgency=low
+
+  * update dependency/build-dependencies for the py3 port to
+    fix ftbfs
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 26 Jun 2012 20:34:25 +0200
+
 command-not-found (0.3ubuntu1) quantal; urgency=low
 
   * initial quantal upload

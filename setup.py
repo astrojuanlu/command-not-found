@@ -1,9 +1,8 @@
-#!/usr/bin/env python
+#!/usr/bin/python3
 
 from distutils.core import setup
 from DistUtilsExtra.command import (build_extra, build_i18n)
 import glob
-import os
 
 setup(
     name='command-not-found',
