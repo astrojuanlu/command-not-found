@@ -1,6 +1,8 @@
-command-not-found (0.3ubuntu1) UNRELEASEDquantal; urgency=low
+command-not-found (0.3ubuntu1) quantal; urgency=low
 
   * initial quantal upload
+    - this still includes metadata from precise as rookery is not
+      updating the command-not-found data exports
   * includes python3 port, thanks to Colin Watson
 
  -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 26 Jun 2012 20:20:58 +0200
