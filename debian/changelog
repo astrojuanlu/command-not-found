@@ -1,3 +1,10 @@
+command-not-found (0.3ubuntu1) UNRELEASEDquantal; urgency=low
+
+  * initial quantal upload
+  * includes python3 port, thanks to Colin Watson
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 26 Jun 2012 20:20:58 +0200
+
 command-not-found (0.2.46ubuntu6) precise; urgency=low
 
   * Import sys again in command-not-found's KeyboardInterrupt handler
