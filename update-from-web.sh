@@ -9,8 +9,8 @@ if [ -e scan.data ]; then
     cp scan.data scan.data-old
 fi
 
-# rookery has the normal archive
-wget -O scan.1 http://rookery.ubuntu.com/~mvo/command-not-found/scan.data-latest 
+# bignay has the normal archive
+wget -O scan.1 http://bignay.canonical.com/~mvo/command-not-found/scan.data-latest 
 # ports.ubuntu.com
 wget -O scan.2 http://ports.ubuntu.com/~mvo/command-not-found/scan.data-latest 
 

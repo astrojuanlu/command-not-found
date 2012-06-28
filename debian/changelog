@@ -3,6 +3,7 @@ command-not-found (0.3ubuntu2) UNRELEASEDquantal; urgency=low
   * update dependency/build-dependencies for the py3 port to
     fix ftbfs
   * update all scripts to run as py3
+  * update extractor to use data from bignay
 
  -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 26 Jun 2012 20:34:25 +0200
 
