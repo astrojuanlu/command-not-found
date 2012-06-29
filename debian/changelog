@@ -9,6 +9,7 @@ command-not-found (0.3ubuntu2) UNRELEASEDquantal; urgency=low
   [ Colin Watson ]
   * Add several debhelper overrides to cope with the lack of buildsystem
     support for Python 3.
+  * Drop Python 2 build-dependencies.
 
  -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 26 Jun 2012 20:34:25 +0200
 
