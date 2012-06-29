@@ -1,4 +1,4 @@
-command-not-found (0.3ubuntu2) UNRELEASEDquantal; urgency=low
+command-not-found (0.3ubuntu2) quantal; urgency=low
 
   [ Michael Vogt ]
   * update dependency/build-dependencies for the py3 port to
@@ -11,7 +11,7 @@ command-not-found (0.3ubuntu2) UNRELEASEDquantal; urgency=low
     support for Python 3.
   * Drop Python 2 build-dependencies.
 
- -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 26 Jun 2012 20:34:25 +0200
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Fri, 29 Jun 2012 13:46:06 +0200
 
 command-not-found (0.3ubuntu1) quantal; urgency=low
 
