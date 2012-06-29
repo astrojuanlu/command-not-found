@@ -13,6 +13,12 @@ try:
     if sys.path and sys.path[0] == '/usr/lib':
         # Avoid ImportError noise due to odd installation location.
         sys.path.pop(0)
+    if sys.version < '3':
+        # We might end up being executed with Python 2 due to an old
+        # /etc/bash.bashrc.
+        import os
+        if "COMMAND_NOT_FOUND_FORCE_PYTHON2" not in os.environ:
+            os.execvp("python3", [sys.argv[0]] + sys.argv)
 
     import gettext
     import locale
