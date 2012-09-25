@@ -1,3 +1,9 @@
+command-not-found (0.3ubuntu4) quantal; urgency=low
+
+  * updated for beta2
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 25 Sep 2012 08:59:00 +0200
+
 command-not-found (0.3ubuntu3) quantal; urgency=low
 
   * updated to the latest data from quantal
