@@ -1,3 +1,11 @@
+command-not-found (0.3ubuntu5) quantal; urgency=low
+
+  * updated for the RC release, re-scan archive now that the internal
+    archive mirror is up-to-date again
+  * blacklist pentium-builder (LP: #1062043)
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 09 Oct 2012 13:39:27 +0200
+
 command-not-found (0.3ubuntu4) quantal; urgency=low
 
   * updated for beta2
