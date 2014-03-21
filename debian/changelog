@@ -1,3 +1,31 @@
+command-not-found (0.3ubuntu9) trusty; urgency=medium
+
+  * Rebuild to drop files installed into /usr/share/pyshared.
+
+ -- Matthias Klose <doko@ubuntu.com>  Sun, 23 Feb 2014 13:46:33 +0000
+
+command-not-found (0.3ubuntu8) saucy; urgency=low
+
+  [ Gerhard Burger ]
+  * Patch to fix traceback when getting input in Python 2 environment.
+    (LP: #1073919)
+
+ -- Barry Warsaw <barry@ubuntu.com>  Mon, 29 Jul 2013 18:37:17 -0400
+
+command-not-found (0.3ubuntu7) raring; urgency=low
+
+  [ Danilo Segan ]
+  * Reintroduce Python2 support with python-commandnotfound package.
+    (LP: #1123193)
+
+  [ Barry Warsaw ]
+  * Move the Python 3 library to the python3-commandnotfound package, and
+    build depend command-not-found on that.
+  * debian/control: Bump to Standards-Version: 3.9.4
+  * debian/rules: Remove --without=python-support as no longer needed.
+
+ -- Danilo Segan <danilo@kvota.net>  Wed, 20 Feb 2013 09:51:10 +0100
+
 command-not-found (0.3ubuntu6) raring; urgency=low
 
   * Build depend on python3-all.
