@@ -1,3 +1,10 @@
+command-not-found (0.3ubuntu10) UNRELEASED; urgency=medium
+  
+  [ Anthony Wong ] 
+  * Fix locale.Error: unsupported locale setting bug (LP: #1029204)
+
+ -- Dimitri John Ledkov <xnox@ubuntu.com>  Fri, 21 Mar 2014 11:52:29 +0000
+
 command-not-found (0.3ubuntu9) trusty; urgency=medium
 
   * Rebuild to drop files installed into /usr/share/pyshared.
