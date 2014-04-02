@@ -1,3 +1,10 @@
+command-not-found (0.3ubuntu11) trusty; urgency=low
+
+  * python-commandnotfound needs to breaks/replaces with
+    command-not-found from precise.  (LP: #1296072)
+
+ -- Rolf Leggewie <foss@rolf.leggewie.biz>  Sat, 22 Mar 2014 23:25:21 +0800
+
 command-not-found (0.3ubuntu10) trusty; urgency=medium
   
   [ Anthony Wong ] 
