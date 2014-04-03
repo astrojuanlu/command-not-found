@@ -9,13 +9,8 @@ if [ -e scan.data ]; then
     cp scan.data scan.data-old
 fi
 
-# bignay has the normal archive
-wget -O scan.1 http://bignay.canonical.com/~mvo/command-not-found/scan.data-latest 
-# ports.ubuntu.com
-wget -O scan.2 http://ports.ubuntu.com/~mvo/command-not-found/scan.data-latest 
-
-# concat
-cat scan.1 scan.2 > scan.data
+# archive data is extracted here
+scp pepo.canonical.com:~mvo/archive-crawler/mvo/data/scan.data .
 
 # cleanup
 rm -f scan.1 scan.2
