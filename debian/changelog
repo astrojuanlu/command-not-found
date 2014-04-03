@@ -1,3 +1,9 @@
+command-not-found (0.3ubuntu12) trusty; urgency=low
+
+  * updated scan.data for trusty (main architectures & ports)
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Thu, 03 Apr 2014 08:12:33 +0200
+
 command-not-found (0.3ubuntu11) trusty; urgency=low
 
   * python-commandnotfound needs to breaks/replaces with
