@@ -10,7 +10,7 @@ if [ -e scan.data ]; then
 fi
 
 # archive data is extracted here
-scp pepo.canonical.com:~mvo/archive-crawler/mvo/data/scan.data .
+scp nusakan.canonical.com:~mvo/archive-crawler/mvo/data/scan.data .
 
 # cleanup
 rm -f scan.1 scan.2
