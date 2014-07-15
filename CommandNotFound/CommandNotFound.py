@@ -38,7 +38,7 @@ class BinaryDatabase(object):
         if not isinstance(key, bytes):
             # gdbm does not entirely handle Unicode strings; "self.db[key]"
             # works, but "key in self.db" does not.
-            key = key.encode('utf-8')
+            key = key.encode('utf-8', 'xmlcharrefreplace')
         if self.db and key in self.db:
             return self.db[key].decode('utf-8')
         else:

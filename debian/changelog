@@ -2,6 +2,7 @@ command-not-found (0.3ubuntu13) UNRELEASED; urgency=low
 
   * add python3 suggestion if a user types "python"
     (LP: #1306682)
+  * do not crash for invalid unicode (LP: #1130444)
 
  -- Michael Vogt <michael.vogt@ubuntu.com>  Fri, 11 Apr 2014 17:45:33 +0200
 
