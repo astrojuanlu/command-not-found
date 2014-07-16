@@ -1,10 +1,11 @@
-command-not-found (0.3ubuntu13) UNRELEASED; urgency=low
+command-not-found (0.3ubuntu13) utopic; urgency=low
 
   * add python3 suggestion if a user types "python"
     (LP: #1306682)
   * do not crash for invalid unicode (LP: #1130444)
+  * update scan.data to latest utopic
 
- -- Michael Vogt <michael.vogt@ubuntu.com>  Fri, 11 Apr 2014 17:45:33 +0200
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Wed, 16 Jul 2014 08:03:59 +0200
 
 command-not-found (0.3ubuntu12) trusty; urgency=low
 
