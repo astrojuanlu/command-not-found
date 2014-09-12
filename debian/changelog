@@ -1,3 +1,9 @@
+command-not-found (0.3ubuntu14) utopic; urgency=low
+
+  * update scan.data
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Fri, 12 Sep 2014 16:08:21 +0200
+
 command-not-found (0.3ubuntu13) utopic; urgency=low
 
   * add python3 suggestion if a user types "python"
