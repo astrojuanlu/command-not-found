@@ -1,3 +1,9 @@
+command-not-found (0.3ubuntu15.2) vivid; urgency=low
+
+  * updated for vivid
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Mon, 23 Mar 2015 15:41:32 +0100
+
 command-not-found (0.3ubuntu15.1) utopic-proposed; urgency=low
 
   * scan.data updated
