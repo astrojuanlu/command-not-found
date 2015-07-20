@@ -2,7 +2,7 @@ command-not-found (0.3ubuntu15.10.0) UNRELEASED; urgency=low
 
   [ Carsten Hey ]
   * Update /etc/zsh_command_not_found:
-    - Don't overwrite a already defined command-not-found handler.
+    - Don't overwrite an already defined command-not-found handler.
     - Don't try to run command-not-found if the package has been
       removed since the shell has been started.
 
