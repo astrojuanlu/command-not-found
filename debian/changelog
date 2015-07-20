@@ -1,3 +1,19 @@
+command-not-found (0.3ubuntu15.10.0) UNRELEASED; urgency=low
+
+  [ Carsten Hey ]
+  * Update /etc/zsh_command_not_found:
+    - Don't overwrite a already defined command-not-found handler.
+    - Don't try to run command-not-found if the package has been
+      removed since the shell has been started.
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Mon, 20 Jul 2015 15:06:53 +0200
+
+command-not-found (0.3ubuntu15.3) vivid; urgency=low
+
+  * updated for vivid (LP: #1439438)
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Mon, 20 Apr 2015 18:37:06 +0200
+
 command-not-found (0.3ubuntu15.2) vivid; urgency=low
 
   * updated for vivid
