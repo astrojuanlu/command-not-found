@@ -1,3 +1,9 @@
+command-not-found (0.3ubuntu15.10.1) wily; urgency=low
+
+  * updated for latest wily
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 25 Aug 2015 10:32:14 +0200
+
 command-not-found (0.3ubuntu15.10.0) wily; urgency=low
 
   [ Carsten Hey ]
