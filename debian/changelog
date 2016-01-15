@@ -1,3 +1,9 @@
+command-not-found (0.3ubuntu16.04~pre1) xenial; urgency=medium
+
+  * updated for xenial
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Thu, 14 Jan 2016 19:53:31 +0100
+
 command-not-found (0.3ubuntu15.10.1) wily; urgency=low
 
   * updated for latest wily
