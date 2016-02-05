@@ -1,3 +1,10 @@
+command-not-found (0.3ubuntu16.04~pre2) xenial; urgency=medium
+
+  * Merge lp:command-not-found:
+    - use apt, instead of apt-get.
+
+ -- Dimitri John Ledkov <xnox@ubuntu.com>  Fri, 05 Feb 2016 05:59:46 +0000
+
 command-not-found (0.3ubuntu16.04~pre1) xenial; urgency=medium
 
   * updated for xenial
