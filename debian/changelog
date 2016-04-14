@@ -1,3 +1,9 @@
+command-not-found (0.3ubuntu16.04) xenial; urgency=medium
+
+  * update data to latest xenial
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Thu, 14 Apr 2016 09:15:31 +0200
+
 command-not-found (0.3ubuntu16.04~pre2) xenial; urgency=medium
 
   * Merge lp:command-not-found:
