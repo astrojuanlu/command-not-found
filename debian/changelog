@@ -1,3 +1,10 @@
+command-not-found (0.3ubuntu16.04.1) xenial; urgency=medium
+
+  * ./update-from-web.sh: adjust script to not hardcode scp username.
+  * Update data again for some late changes in xenial.
+
+ -- Steve Langasek <steve.langasek@ubuntu.com>  Fri, 22 Apr 2016 11:24:59 -0700
+
 command-not-found (0.3ubuntu16.04) xenial; urgency=medium
 
   * update data to latest xenial
