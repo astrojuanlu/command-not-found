@@ -135,16 +135,16 @@ class CommandNotFound(object):
         except KeyError:
             self.user_can_sudo = False
 
-    def print_spelling_suggestion(self, word, min_len=3, max_len=15):
+    def print_spelling_suggestion(self, word, min_len=3, max_len=256, max_alt=15):
         " try to correct the spelling "
-        if len(word) < min_len:
+        if not (min_len <= len(word) <= max_len):
             return
         possible_alternatives = []
         for w in similar_words(word):
             packages = self.getPackages(w)
             for (package, comp) in packages:
                 possible_alternatives.append((w, package, comp))
-        if len(possible_alternatives) > max_len:
+        if len(possible_alternatives) > max_alt:
             print(_("No command '%s' found, but there are %s similar ones") % (word, len(possible_alternatives)), file=sys.stderr)
         elif len(possible_alternatives) > 0:
             print(_("No command '%s' found, did you mean:") % word, file=sys.stderr)

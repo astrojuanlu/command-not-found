@@ -1,3 +1,10 @@
+command-not-found (0.3ubuntu17.04.0) UNRELEASED; urgency=medium
+
+  [ Dominique Ramaekers ]
+  * Fix crash on unreasonable long input (LP: #1643167)
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 13 Dec 2016 07:53:43 +0100
+
 command-not-found (0.3ubuntu16.10.0) yakkety; urgency=medium
 
   * command-not-found: Specify full path to python3 (LP: #1585696)
