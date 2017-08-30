@@ -1,3 +1,21 @@
+command-not-found (0.3ubuntu17.10.0) artful; urgency=medium
+
+  * Removing not used directory /usr/share/command-not-found/data/
+
+ -- Dominique Ramaekers <dominique.ramaekers@crowdcloud.be>  Mon, 31 Jul 2017 17:23:52 +0200
+
+command-not-found (0.3ubuntu17.04.2) zesty; urgency=medium
+
+  * Update scan.data for zesty final release.
+
+ -- Adam Conrad <adconrad@ubuntu.com>  Mon, 10 Apr 2017 07:13:34 -0600
+
+command-not-found (0.3ubuntu17.04.1) zesty; urgency=medium
+
+  * Update scan.data for new changes in zesty.
+
+ -- Adam Conrad <adconrad@ubuntu.com>  Mon, 20 Mar 2017 17:13:54 -0600
+
 command-not-found (0.3ubuntu17.04.0) zesty; urgency=medium
 
   [ Dominique Ramaekers ]
