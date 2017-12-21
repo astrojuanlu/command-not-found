@@ -4,9 +4,8 @@
 from __future__ import print_function
 
 import gettext
-import locale
 import sys
-import gettext
+
 
 if sys.version >= "3":
     _gettext_method = "gettext"
@@ -46,4 +45,4 @@ def crash_guard(callback, bug_report_url, version):
         sys.exit(127)
 
 
-__all__ = ["gettext_wrapper", "crash_guard"]
+__all__ = ["crash_guard"]

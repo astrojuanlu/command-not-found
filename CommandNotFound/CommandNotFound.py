@@ -210,6 +210,7 @@ class CommandNotFound(object):
             prompt = _("Do you want to install it? (N/y)")
             if sys.version >= '3':
                 answer = input(prompt)
+                raw_input = lambda x: x  # pyflakes
             else:
                 answer = raw_input(prompt)
                 if sys.stdin.encoding and isinstance(answer, str):
