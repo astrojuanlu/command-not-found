@@ -1,3 +1,5 @@
+# Command-not-found
+
 This application implements the command-not-found spec at:
 https://wiki.ubuntu.com/CommandNotFoundMagic
 
@@ -11,3 +13,10 @@ To use it in zsh, please add the following line to your .zshrc file:
 . /etc/zsh_command_not_found
 Note that it overrides the preexec and precmd functions, in case you have
 defined your own.
+
+## Development
+
+To run the tests type:
+
+    $ python -m unittest discover
+
