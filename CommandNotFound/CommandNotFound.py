@@ -107,7 +107,8 @@ def similar_words(word):
 class CommandNotFound(object):
 
     programs_dir = "programs.d"
-
+    max_len = 256
+    
     prefixes = (
         "/bin",
         "/usr/bin",
@@ -135,9 +136,9 @@ class CommandNotFound(object):
         except KeyError:
             self.user_can_sudo = False
 
-    def print_spelling_suggestion(self, word, min_len=3, max_len=256, max_alt=15):
+    def print_spelling_suggestion(self, word, min_len=3, max_alt=15):
         " try to correct the spelling "
-        if not (min_len <= len(word) <= max_len):
+        if not (min_len <= len(word) <= self.max_len):
             return
         possible_alternatives = []
         for w in similar_words(word):
@@ -232,6 +233,9 @@ class CommandNotFound(object):
             return (os.path.exists(os.path.join(prefix, command))
                     and not os.path.isdir(os.path.join(prefix, command)))
 
+        if len(command) > self.max_len:
+            return False
+        
         if command.startswith("/"):
             if os.path.exists(command):
                 prefixes = [os.path.dirname(command)]
