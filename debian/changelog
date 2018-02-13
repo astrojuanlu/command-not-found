@@ -1,3 +1,11 @@
+command-not-found (0.3ubuntu18.04.0~pre2) bionic; urgency=medium
+
+  * Update scan.data to latest bionic.
+  * Add pyflakes test and make pyflakes clean.
+  * Update README to markdown and include how to run the tests.
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 13 Feb 2018 14:37:32 +0100
+
 command-not-found (0.3ubuntu18.04.0~pre1) bionic; urgency=medium
 
   * Update scan.data to bionic.
