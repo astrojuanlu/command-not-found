@@ -2,6 +2,8 @@ command-not-found (0.3ubuntu18.04.0~pre3) UNRELEASED; urgency=medium
 
   * CommandNotFound/CommandNotFound.py:
     - limit input to 256 chars to avoid DoS (LP: #1605732)
+    - add support for suggesting commands snap from snaps
+      (needs snapd 2.31+ to work)
 
  -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 13 Feb 2018 14:59:42 +0100
 

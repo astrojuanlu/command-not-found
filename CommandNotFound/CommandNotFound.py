@@ -9,6 +9,7 @@ except ImportError:
     import gdbm
 import gettext
 import grp
+import json
 import os
 import os.path
 import posix
@@ -41,8 +42,7 @@ class BinaryDatabase(object):
             key = key.encode('utf-8', 'xmlcharrefreplace')
         if self.db and key in self.db:
             return self.db[key].decode('utf-8')
-        else:
-            return None
+        return None
 
 
 class FlatDatabase(object):
@@ -136,28 +136,56 @@ class CommandNotFound(object):
         except KeyError:
             self.user_can_sudo = False
 
-    def print_spelling_suggestion(self, word, min_len=3, max_alt=15):
-        " try to correct the spelling "
-        if not (min_len <= len(word) <= self.max_len):
-            return
+    def spelling_suggestions(self, word, min_len=3):
+        """ try to correct the spelling """
         possible_alternatives = []
+        if not (min_len <= len(word) <= self.max_len):
+            return possible_alternatives
         for w in similar_words(word):
-            packages = self.getPackages(w)
+            packages = self.get_packages(w)
             for (package, comp) in packages:
                 possible_alternatives.append((w, package, comp))
-        if len(possible_alternatives) > max_alt:
-            print(_("No command '%s' found, but there are %s similar ones") % (word, len(possible_alternatives)), file=sys.stderr)
-        elif len(possible_alternatives) > 0:
+        return possible_alternatives
+
+    def print_spelling_suggestions(self, word, mispell_packages, mispell_snaps, max_alt=15):
+        """ print spelling suggestions for packages and snaps """
+        if len(mispell_packages)+len(mispell_snaps) > max_alt:
+            print(_("No command '%s' found, but there are %s similar ones") % (word, len(mispell_packages)), file=sys.stderr)
+        elif len(mispell_packages)+len(mispell_snaps) > 0:
             print(_("No command '%s' found, did you mean:") % word, file=sys.stderr)
-            for (w, p, c) in possible_alternatives:
+            for (w, p) in mispell_snaps:
+                print(_(" Command '%s' from snap '%s'") % (w, p), file=sys.stderr)
+            for (w, p, c) in mispell_packages:
                 print(_(" Command '%s' from package '%s' (%s)") % (w, p, c), file=sys.stderr)
 
-    def getPackages(self, command):
+    def get_packages(self, command):
         result = set()
         for db in self.programs:
             result.update([(pkg, db.component) for pkg in db.lookup(command)])
         return list(result)
 
+    def get_snaps(self, command):
+        exact_result = set()
+        mispell_result = set()
+        if not os.path.exists("/usr/bin/snap"):
+            return set(), set()
+        try:
+            output = subprocess.check_output(
+                ["/usr/bin/snap", "advise-snap", "--format=json",
+                 "--command", command], universal_newlines=True)
+        except subprocess.CalledProcessError:
+            return set(), set()
+        try:
+            snaps = json.loads(output)
+        except json.JSONDecodeError:
+            return set(), set()
+        for snap in snaps:
+            if snap["Command"] == command:
+                exact_result.add((snap["Snap"], snap["Command"]))
+            else:
+                mispell_result.add((snap["Snap"], snap["Command"]))
+        return exact_result, mispell_result
+    
     def getBlacklist(self):
         try:
             with open(os.sep.join((os.getenv("HOME", "/root"), ".command-not-found.blacklist"))) as blacklist:
@@ -267,10 +295,16 @@ class CommandNotFound(object):
 
         if command in self.getBlacklist():
             return False
-        packages = self.getPackages(command)
-        if len(packages) == 0:
-            self.print_spelling_suggestion(command)
-        elif len(packages) == 1:
+        packages = self.get_packages(command)
+        snaps, mispell_snaps = self.get_snaps(command)
+        if len(packages) == 0 and len(snaps) == 0:
+            mispell_packages = self.spelling_suggestions(command)
+            self.print_spelling_suggestions(command, mispell_packages, mispell_snaps)
+        elif len(snaps) > 0 and len(packages) == 0:
+            print(_("The program '%s' can be found in the following snaps:") % command, file=sys.stderr)
+            for snap in snaps:
+                print(" + %s" % snap[0], file=sys.stderr)
+        elif len(packages) == 1 and len(snaps) == 0:
             print(_("The program '%s' is currently not installed. ") % command, end="", file=sys.stderr)
             if posix.geteuid() == 0:
                 print(_("You can install it by typing:"), file=sys.stderr)
@@ -284,7 +318,7 @@ class CommandNotFound(object):
                 print(_("To run '%(command)s' please ask your administrator to install the package '%(package)s'") % {'command': command, 'package': packages[0][0]}, file=sys.stderr)
             if not packages[0][1] in self.sources_list:
                 print(_("You will have to enable the component called '%s'") % packages[0][1], file=sys.stderr)
-        elif len(packages) > 1:
+        elif len(packages) > 1 and len(snaps) == 0:
             packages.sort(key=cmp_to_key(self.sortByComponent))
             print(_("The program '%s' can be found in the following packages:") % command, file=sys.stderr)
             for package in packages:
@@ -298,4 +332,13 @@ class CommandNotFound(object):
                 print(_("Try: %s <selected package>") % "sudo apt install", file=sys.stderr)
             else:
                 print(_("Ask your administrator to install one of them"), file=sys.stderr)
-        return len(packages) > 0
+        elif len(packages) > 0 and len(snaps) > 0:
+            packages.sort(key=cmp_to_key(self.sortByComponent))
+            print(_("The program '%s' can be found:") % command, file=sys.stderr)
+            for snap in snaps:
+                print(" + snap '%s' " % snap[0], file=sys.stderr)
+            for package in packages:
+                print(" * deb '%s'" % package[0], file=sys.stderr)
+
+                
+        return len(packages) > 0 or len(snaps) > 0
