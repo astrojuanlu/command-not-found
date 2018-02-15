@@ -1,4 +1,4 @@
-command-not-found (0.3ubuntu18.04.0~pre3) UNRELEASED; urgency=medium
+command-not-found (0.3ubuntu18.04.0~pre3) bionic; urgency=medium
 
   * CommandNotFound/CommandNotFound.py:
     - limit input to 256 chars to avoid DoS (LP: #1605732)
@@ -6,7 +6,7 @@ command-not-found (0.3ubuntu18.04.0~pre3) UNRELEASED; urgency=medium
       (needs snapd 2.31+ to work)
     - add "snapd" to suggests
 
- -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 13 Feb 2018 14:59:42 +0100
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Thu, 15 Feb 2018 09:15:40 +0100
 
 command-not-found (0.3ubuntu18.04.0~pre2) bionic; urgency=medium
 
