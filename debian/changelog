@@ -1,3 +1,10 @@
+command-not-found (0.3ubuntu18.04.0~pre4) bionic; urgency=medium
+
+  * CommandNotFound/CommandNotFound.py:
+    - do not show stderr from snap output
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Sat, 17 Feb 2018 17:09:01 +0100
+
 command-not-found (0.3ubuntu18.04.0~pre3) bionic; urgency=medium
 
   * CommandNotFound/CommandNotFound.py:

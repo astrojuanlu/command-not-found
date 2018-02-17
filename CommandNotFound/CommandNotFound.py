@@ -170,9 +170,12 @@ class CommandNotFound(object):
         if not os.path.exists("/usr/bin/snap"):
             return set(), set()
         try:
-            output = subprocess.check_output(
-                ["/usr/bin/snap", "advise-snap", "--format=json",
-                 "--command", command], universal_newlines=True)
+            with open(os.devnull) as devnull:
+                output = subprocess.check_output(
+                    ["/usr/bin/snap", "advise-snap", "--format=json",
+                     "--command", command],
+                    stderr=devnull,
+                    universal_newlines=True)
         except subprocess.CalledProcessError:
             return set(), set()
         try:
