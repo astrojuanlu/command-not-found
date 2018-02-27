@@ -85,15 +85,15 @@ class AptListsCollector:
             component=tagf.section["component"]
             arch=tagf.section["arch"]
             # FIXME: add code for secondary arch handling!
-            if arch != self.primary_arch:
+            if arch != "all" and arch != self.primary_arch:
                 return
             # step over the pkgs
             while tagf.step():
                 self.total += 1
                 pkgname=tagf.section["name"]
                 # allow 
-                if tagf.section.get("user-visible-name"):
-                    pkgname = tagf.section["user-visible-name"]
+                if tagf.section.get("cnf-pkgname"):
+                    pkgname = tagf.section["cnf-pkgname"]
                 version=tagf.section["version"]
                 for command in tagf.section["commands"].split(","):
                     # see if we have the command already
