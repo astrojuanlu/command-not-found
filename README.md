@@ -31,6 +31,44 @@ deb package. It is less rich and dynamic than (1) and should be
 considered legacy and only be used if no better data source is
 available.
 
+### DB schemas
+
+#### Legacy DB:
+
+Simple key/value store with key `program_name` (e.g. bash) and value a
+comma separated list of packages that provide the program name. The
+filename indicates the component and architecuture via:
+`$component-$arch.db`.
+
+#### Sqlite3 DB:
+
+The database looks like this:
+```
+           CREATE TABLE IF NOT EXISTS "commands" 
+           (
+            [command] TEXT PRIMARY KEY NOT NULL,
+            [pkgID] INTEGER NOT NULL,
+            FOREIGN KEY ([pkgID]) REFERENCES "pkgs" ([pkgID])
+           );
+           CREATE TABLE IF NOT EXISTS "packages"
+           (
+            [pkgID] INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            [name] TEXT,
+            [version] TEXT,
+            [priority] INTEGER
+           );
+```
+
+There is no need to store the component because we do not display that
+in c-n-f. Note that the "name" in the "pkgs" table may include an
+architecture qualifier. This is an optimization for multi-arch
+systems, by default if there is "bash:amd64" and "bash:i386" on an
+amd64 multi-arch systems we will not store "bash:i386" in the DB at
+all and will store "bash:amd64" just as "bash". However for commands
+that are only available for the foreign arch (e.g. "wine:i386") the
+full qualified package name is stored in the DB and used in the c-n-f
+output.
+
 
 ## Development
 
