@@ -8,6 +8,20 @@ import sys
 import apt_pkg
 import sqlite3
 
+# TODO:
+# - add apt.conf.d snippet for download handling
+# - add apt::update::post-invoke-success handler
+
+component_priorities = {
+    'main': 120,
+    'universe': 100,
+    'contrib': 80,
+    'restricted': 60,
+    'non-free': 40,
+    'multiverse': 20,
+}
+
+
 
 create_db_sql="""
            CREATE TABLE IF NOT EXISTS "commands" 
@@ -32,6 +46,9 @@ create_db_sql="""
 #   is not native command)
 # - addd support for -backports: pkgname must be appended with /backports
 #   and only be shown if there is no other command available
+# - do not re-create the DB everytime, only if sources.list changed
+# - add "last-mtime" into the DB, then we can skip all packages files
+#   where the mtime is older and we only need to update the DB
 
 class AptListsCollector:
     def __init__(self, rootdir=""):
@@ -56,6 +73,7 @@ class AptListsCollector:
                 # FIXME: support backports
                 if suite.endswith("-backports"):
                     continue
+                component=tagf.section["component"]
                 arch=tagf.section["arch"]
                 # FIXME: add code for secondary arch handling!
                 if arch != self.primary_arch:
@@ -99,10 +117,11 @@ class AptListsCollector:
                         if have_pkg:
                             pkg_id = have_pkg[0]
                         else:
+                            priority = component_priorities[component]
                             cur=con.execute(
                                 """
-                                INSERT INTO packages (name, version) VALUES (?, ?);
-                                """, (pkgname, version))
+                                INSERT INTO packages (name, version, priority) VALUES (?, ?, ?);
+                                """, (pkgname, version, priority))
                             pkg_id = cur.lastrowid
                         cur=con.execute(
                             """

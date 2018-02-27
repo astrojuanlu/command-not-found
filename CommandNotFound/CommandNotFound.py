@@ -13,6 +13,7 @@ import json
 import os
 import os.path
 import posix
+import sqlite3
 import sys
 import subprocess
 
@@ -89,6 +90,26 @@ class ProgramDatabase(object):
             return []
 
 
+class SqliteDatabase(object):
+
+    def __init__(self, filename):
+        self.con = sqlite3.connect(filename)
+        self.component = "main"
+
+    def lookup(self, command):
+        results = []
+        for row in self.con.execute(
+                """
+                SELECT packages.name
+                FROM commands
+                INNER JOIN packages on packages.pkgID = commands.pkgID
+                WHERE commands.command=?
+                ORDER BY packages.priority
+                """, (command,)).fetchall():
+            results.append(row[0])
+        return results
+        
+        
 def similar_words(word):
     """
     return a set with spelling1 distance alternative spellings
@@ -118,6 +139,9 @@ class CommandNotFound(object):
         "/usr/local/sbin",
         "/usr/games")
 
+    # the new style DB - if that exists we skip the legacy DB 
+    new_db = "/var/lib/command-not-found/commands.db"
+    
     def __init__(self, data_dir="/usr/share/command-not-found"):
         self.programs = []
         self.priority_overrides = []
@@ -129,8 +153,12 @@ class CommandNotFound(object):
                            'non-free', 'multiverse']
         self.components.reverse()
         self.sources_list = self._getSourcesList()
-        for filename in os.listdir(os.path.sep.join([data_dir, self.programs_dir])):
-            self.programs.append(ProgramDatabase(os.path.sep.join([data_dir, self.programs_dir, filename])))
+        # a new style DB means we can skip loading the old legacy static DB
+        if os.path.exists(self.new_db):
+            self.programs.append(SqliteDatabase(self.new_db))
+        else:
+                for filename in os.listdir(os.path.sep.join([data_dir, self.programs_dir])):
+                    self.programs.append(ProgramDatabase(os.path.sep.join([data_dir, self.programs_dir, filename])))
         try:
             self.user_can_sudo = grp.getgrnam("sudo")[2] in posix.getgroups() or grp.getgrnam("admin")[2] in posix.getgroups()
         except KeyError:
