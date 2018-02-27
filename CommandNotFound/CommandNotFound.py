@@ -3,10 +3,6 @@
 
 from __future__ import print_function
 
-try:
-    import dbm.gnu as gdbm
-except ImportError:
-    import gdbm
 import gettext
 import grp
 import json
@@ -17,77 +13,11 @@ import sqlite3
 import sys
 import subprocess
 
-from functools import cmp_to_key
-
 if sys.version >= "3":
     _gettext_method = "gettext"
 else:
     _gettext_method = "ugettext"
 _ = getattr(gettext.translation("command-not-found", fallback=True), _gettext_method)
-
-
-class BinaryDatabase(object):
-
-    def __init__(self, filename):
-        self.db = None
-        if filename.endswith(".db"):
-            try:
-                self.db = gdbm.open(filename, "r")
-            except gdbm.error as err:
-                print("Unable to open binary database %s: %s" % (filename, err), file=sys.stderr)
-
-    def lookup(self, key):
-        if not isinstance(key, bytes):
-            # gdbm does not entirely handle Unicode strings; "self.db[key]"
-            # works, but "key in self.db" does not.
-            key = key.encode('utf-8', 'xmlcharrefreplace')
-        if self.db and key in self.db:
-            return self.db[key].decode('utf-8')
-        return None
-
-
-class FlatDatabase(object):
-
-    def __init__(self, filename):
-        self.rows = []
-        with open(filename) as dbfile:
-            for line in (line.strip() for line in dbfile):
-                self.rows.append(line.split("|"))
-
-    def lookup(self, column, text):
-        result = []
-        for row in self.rows:
-            if row[column] == text:
-                result.append(row)
-        return result
-
-    def createColumnByCallback(self, cb, column):
-        for row in self.rows:
-            row.append(cb(row[column]))
-
-    def lookupWithCallback(self, column, cb, text):
-        result = []
-        for row in self.rows:
-            if cb(row[column], text):
-                result.append(row)
-        return result
-
-
-class ProgramDatabase(object):
-
-    (PACKAGE, BASENAME_PATH) = range(2)
-
-    def __init__(self, filename):
-        basename = os.path.basename(filename)
-        (self.arch, self.component) = basename.split(".")[0].split("-")
-        self.db = BinaryDatabase(filename)
-
-    def lookup(self, command):
-        result = self.db.lookup(command)
-        if result:
-            return result.split("|")
-        else:
-            return []
 
 
 class SqliteDatabase(object):
@@ -97,17 +27,18 @@ class SqliteDatabase(object):
         self.component = ""
 
     def lookup(self, command):
+        # deal with invalid unicode (LP: #1130444)
+        command = command.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
         results = []
         for row in self.con.execute(
                 """
-                SELECT packages.name
+                SELECT packages.name, packages.component
                 FROM commands
                 INNER JOIN packages on packages.pkgID = commands.pkgID
                 WHERE commands.command=?
                 ORDER BY packages.priority DESC
                 """, (command,)).fetchall():
-            results.append(row[0])
-        print(results)
+            results.append( (row[0], row[1]) )
         return results
         
         
@@ -126,6 +57,15 @@ def similar_words(word):
     return set(deletes + transposes + replaces + inserts)
 
 
+def user_can_sudo():
+    try:
+        groups = posix.getgroups()
+        return (grp.getgrnam("sudo")[2] in groups or
+                grp.getgrnam("admin")[2] in groups)
+    except KeyError:
+        return False
+        
+
 class CommandNotFound(object):
 
     programs_dir = "programs.d"
@@ -142,28 +82,18 @@ class CommandNotFound(object):
 
     # the new style DB - if that exists we skip the legacy DB 
     new_db = "/var/lib/command-not-found/commands.db"
+    # the legacy DB shipped in the command-not-found-data package
+    legacy_db = "/usr/share/command-not-found/commands.db"
     
     def __init__(self, data_dir="/usr/share/command-not-found"):
-        self.programs = []
         self.priority_overrides = []
-        p = os.path.join(data_dir, "priority.txt")
-        if os.path.exists(p):
-            with open(p) as priority_file:
-                self.priority_overrides = [line.strip() for line in priority_file]
-        self.components = ['main', 'universe', 'contrib', 'restricted',
-                           'non-free', 'multiverse']
-        self.components.reverse()
         self.sources_list = self._getSourcesList()
         # a new style DB means we can skip loading the old legacy static DB
         if os.path.exists(self.new_db):
-            self.programs.append(SqliteDatabase(self.new_db))
+            self.db = SqliteDatabase(self.new_db)
         else:
-                for filename in os.listdir(os.path.sep.join([data_dir, self.programs_dir])):
-                    self.programs.append(ProgramDatabase(os.path.sep.join([data_dir, self.programs_dir, filename])))
-        try:
-            self.user_can_sudo = grp.getgrnam("sudo")[2] in posix.getgroups() or grp.getgrnam("admin")[2] in posix.getgroups()
-        except KeyError:
-            self.user_can_sudo = False
+            self.db = SqliteDatabase(self.legacy_db)
+        self.user_can_sudo = user_can_sudo()
 
     def spelling_suggestions(self, word, min_len=3):
         """ try to correct the spelling """
@@ -188,10 +118,7 @@ class CommandNotFound(object):
                 print(_(" Command '%s' from package '%s' (%s)") % (w, p, c), file=sys.stderr)
 
     def get_packages(self, command):
-        result = set()
-        for db in self.programs:
-            result.update([(pkg, db.component) for pkg in db.lookup(command)])
-        return list(result)
+        return self.db.lookup(command)
 
     def get_snaps(self, command):
         exact_result = set()
@@ -241,28 +168,6 @@ class CommandNotFound(object):
                 for component in source.comps:
                     sources_list.add(component)
         return sources_list
-
-    def sortByComponent(self, x, y):
-        # check overrides
-        if (x[0] in self.priority_overrides and
-            y[0] in self.priority_overrides):
-            # both have priority, do normal sorting
-            pass
-        elif x[0] in self.priority_overrides:
-            return -1
-        elif y[0] in self.priority_overrides:
-            return 1
-        # component sorting
-        try:
-            xidx = self.components.index(x[1])
-        except:
-            xidx = -1
-        try:
-            yidx = self.components.index(y[1])
-        except:
-            yidx = -1
-        # http://python3porting.com/differences.html#comparisons
-        return (yidx - xidx) or ((x > y) - (x < y))
 
     def install_prompt(self, package_name):
         if not "COMMAND_NOT_FOUND_INSTALL_PROMPT" in os.environ:
@@ -348,11 +253,15 @@ class CommandNotFound(object):
                 self.install_prompt(packages[0][0])
             else:
                 print(_("To run '%(command)s' please ask your administrator to install the package '%(package)s'") % {'command': command, 'package': packages[0][0]}, file=sys.stderr)
+                if not packages[0][1] in self.sources_list:
+                    print(_("You will have to enable the component called '%s'") % packages[0][1], file=sys.stderr)
         elif len(packages) > 1 and len(snaps) == 0:
-            #packages.sort(key=cmp_to_key(self.sortByComponent))
             print(_("The program '%s' can be found in the following packages:") % command, file=sys.stderr)
             for package in packages:
-                print(" * %s" % package[0], file=sys.stderr)
+                if package[1] in self.sources_list:
+                    print(" * %s" % package[0], file=sys.stderr)
+                else:
+                    print(" * %s" % package[0] + " (" + _("You will have to enable component called '%s'") % package[1] + ")", file=sys.stderr)
             if posix.geteuid() == 0:
                 print(_("Try: %s <selected package>") % "apt install", file=sys.stderr)
             elif self.user_can_sudo:
@@ -360,7 +269,6 @@ class CommandNotFound(object):
             else:
                 print(_("Ask your administrator to install one of them"), file=sys.stderr)
         elif len(packages) > 0 and len(snaps) > 0:
-            #packages.sort(key=cmp_to_key(self.sortByComponent))
             print(_("The program '%s' can be found:") % command, file=sys.stderr)
             for snap in snaps:
                 print(" + snap '%s' " % snap[0], file=sys.stderr)

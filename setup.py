@@ -13,7 +13,6 @@ setup(
                 "build_i18n": build_i18n.build_i18n,
                 },
     data_files=[
-        ('share/command-not-found/programs.d', glob.glob("data/programs.d/*")),
-        ('share/command-not-found/', ['data/priority.txt']),
+        ('share/command-not-found/', glob.glob("data/*.db")),
         ('../etc', ['bash_command_not_found', 'zsh_command_not_found']),
     ])

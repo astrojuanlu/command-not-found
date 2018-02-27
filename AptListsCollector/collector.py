@@ -1,12 +1,14 @@
 #!/usr/bin/python3
 
-import glob
+import fnmatch
 import logging
 import os
+import sqlite3
 import sys
 
+
 import apt_pkg
-import sqlite3
+apt_pkg.init()
 
 # TODO:
 # - add apt.conf.d snippet for download handling
@@ -21,6 +23,7 @@ component_priorities = {
     'multiverse': 20,
 }
 
+# pkgnames in here are blacklisted
 
 
 create_db_sql="""
@@ -36,6 +39,7 @@ create_db_sql="""
             [pkgID] INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
             [name] TEXT,
             [version] TEXT,
+            [component] TEXT,
             [priority] INTEGER
            );
            CREATE INDEX IF NOT EXISTS idx_commands_command ON commands (command);
@@ -51,9 +55,10 @@ create_db_sql="""
 #   where the mtime is older and we only need to update the DB
 
 class AptListsCollector:
-    def __init__(self, rootdir=""):
-        self.lists_glob = rootdir+"/var/lib/apt/lists/*_Commands-*"
+    def __init__(self, rootdir):
+        self.rootdir = rootdir
         self.primary_arch = apt_pkg.get_architectures()[0]
+        self.total = 0
     def create(self, dbname):
         tmpdb = dbname+".tmp"
         with sqlite3.connect(tmpdb) as con:
@@ -62,78 +67,88 @@ class AptListsCollector:
         # put in place
         os.rename(tmpdb, dbname)
     def _fill_commands(self, con):
-        for name in glob.glob(self.lists_glob):
-            with open(name) as fp:
-                tagf = apt_pkg.TagFile(fp)
-                # file empty
-                if not tagf.step():
-                    continue
-                # read header
-                suite=tagf.section["suite"]
-                # FIXME: support backports
-                if suite.endswith("-backports"):
-                    continue
-                component=tagf.section["component"]
-                arch=tagf.section["arch"]
-                # FIXME: add code for secondary arch handling!
-                if arch != self.primary_arch:
-                    continue
-                # step over the pkgs
-                while tagf.step():
-                    pkgname=tagf.section["name"]
-                    version=tagf.section["version"]
-                    for command in tagf.section["commands"].split(","):
-                        # see if we have the command already
-                        already_in_db=con.execute(
-                            """
-                            SELECT packages.pkgID, name, version 
-                            FROM commands 
-                            INNER JOIN packages on packages.pkgID = commands.pkgID
-                            WHERE commands.command=? AND packages.name=?;
-                            """, (command, pkgname)).fetchone()
-                        if already_in_db:
-                            # we found a version that is higher what we have
-                            # in the DB -> remove current, insert higher
-                            if apt_pkg.version_compare(version, already_in_db[2]) > 0:
-                                logging.debug("replacing exiting %s in DB (higher version)" % command)
-                                con.execute(
-                                    """
-                                    DELETE FROM packages WHERE pkgID=?
-                                    """, (already_in_db[0],))
-                                con.execute(
-                                    """
-                                    DELETE FROM commands WHERE pkgID=?
-                                    """, (already_in_db[0],))
-                            else:
-                                logging.debug("skipping %s from %s (lower/same version)" % (command, suite))
-                                continue
-                        logging.debug("adding %s from %s/%s (%s)" % (
-                            command, pkgname, version, suite))
-                        # insert new data
-                        have_pkg = con.execute(
-                            """
-                            SELECT pkgID from packages WHERE name=?
-                            """, (pkgname,)).fetchone()
-                        if have_pkg:
-                            pkg_id = have_pkg[0]
-                        else:
-                            priority = component_priorities[component]
-                            cur=con.execute(
+        for root, _, files in os.walk(self.rootdir):
+            for name in fnmatch.filter(files, "*Commands-*"):
+                self._parse_single_commands_file(con, os.path.join(root, name))
+        logging.info("processed %i packages" % self.total)
+    def _parse_single_commands_file(self, con, name):
+        with open(name) as fp:
+            tagf = apt_pkg.TagFile(fp)
+            # file empty
+            if not tagf.step():
+                return
+            # read header
+            suite=tagf.section["suite"]
+            # FIXME: support backports
+            if suite.endswith("-backports"):
+                return
+            component=tagf.section["component"]
+            arch=tagf.section["arch"]
+            # FIXME: add code for secondary arch handling!
+            if arch != self.primary_arch:
+                return
+            # step over the pkgs
+            while tagf.step():
+                self.total += 1
+                pkgname=tagf.section["name"]
+                # allow 
+                if tagf.section.get("user-visible-name"):
+                    pkgname = tagf.section["user-visible-name"]
+                version=tagf.section["version"]
+                for command in tagf.section["commands"].split(","):
+                    # see if we have the command already
+                    already_in_db=con.execute(
+                        """
+                        SELECT packages.pkgID, name, version 
+                        FROM commands 
+                        INNER JOIN packages on packages.pkgID = commands.pkgID
+                        WHERE commands.command=? AND packages.name=?;
+                        """, (command, pkgname)).fetchone()
+                    if already_in_db:
+                        # we found a version that is higher what we have
+                        # in the DB -> remove current, insert higher
+                        if apt_pkg.version_compare(version, already_in_db[2]) > 0:
+                            logging.debug("replacing exiting %s in DB (higher version)" % command)
+                            con.execute(
                                 """
-                                INSERT INTO packages (name, version, priority) VALUES (?, ?, ?);
-                                """, (pkgname, version, priority))
-                            pkg_id = cur.lastrowid
+                                DELETE FROM packages WHERE pkgID=?
+                                """, (already_in_db[0],))
+                            con.execute(
+                                """
+                                DELETE FROM commands WHERE pkgID=?
+                                """, (already_in_db[0],))
+                        else:
+                            logging.debug("skipping %s from %s (lower/same version)" % (command, suite))
+                            continue
+                    logging.debug("adding %s from %s/%s (%s)" % (
+                        command, pkgname, version, suite))
+                    # insert new data
+                    have_pkg = con.execute(
+                        """
+                        SELECT pkgID from packages WHERE name=?
+                        """, (pkgname,)).fetchone()
+                    if have_pkg:
+                        pkg_id = have_pkg[0]
+                    else:
+                        priority = component_priorities[component]
+                        priority += int(tagf.section.get("cnf-priority-bonus", "0"))
                         cur=con.execute(
                             """
-                            INSERT INTO commands (command, pkgID) VALUES (?, ?);
-                            """, (command, pkg_id))
-                        
+                            INSERT INTO packages (name, version, component, priority) VALUES (?, ?, ?, ?);
+                            """, (pkgname, version, component, priority))
+                        pkg_id = cur.lastrowid
+                    cur=con.execute(
+                        """
+                        INSERT INTO commands (command, pkgID) VALUES (?, ?);
+                        """, (command, pkg_id))
+        
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.DEBUG)
-    apt_pkg.init()
+    #logging.basicConfig(level=logging.DEBUG)
     if len(sys.argv) < 3:
-        print("usage: %s <rootdir> <output-db-path>")
+        print("usage: %s <rootdir> <output-db-path>", sys.argv[0])
+        print(" e.g.: %s ./dists commands.db", sys.argv[0])
+        print(" e.g.: %s /var/lib/apt/lists/ /var/lib/command-not-found/commands.db", sys.argv[0])
         os.exit(1)
     col = AptListsCollector(sys.argv[1])
     col.create(sys.argv[2])
