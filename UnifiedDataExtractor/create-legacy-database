@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 # (c) Zygmunt Krynicki 2005,
 # Licensed under GPL, see COPYING for the whole text
+#
+# This creates the legacy dbm based database for command-not-found.
+# It will be used by command-not-found only as a fallback. If there
+# is a new style (sqlite3) based database available the legacy DB
+# is totally skipped.
 
 import glob
 import os

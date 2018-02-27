@@ -16,7 +16,7 @@ override_dh_auto_build:
 	done
 	# build the binary database
 	(cd UnifiedDataExtractor;  \
-	 ./create-binary-database; \
+	 ./create-legacy-database; \
 	  mv *.db ../data/programs.d/)
 
 override_dh_auto_clean:
