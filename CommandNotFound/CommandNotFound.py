@@ -94,7 +94,7 @@ class SqliteDatabase(object):
 
     def __init__(self, filename):
         self.con = sqlite3.connect(filename)
-        self.component = "main"
+        self.component = ""
 
     def lookup(self, command):
         results = []
@@ -104,9 +104,10 @@ class SqliteDatabase(object):
                 FROM commands
                 INNER JOIN packages on packages.pkgID = commands.pkgID
                 WHERE commands.command=?
-                ORDER BY packages.priority
+                ORDER BY packages.priority DESC
                 """, (command,)).fetchall():
             results.append(row[0])
+        print(results)
         return results
         
         
@@ -259,7 +260,7 @@ class CommandNotFound(object):
         try:
             yidx = self.components.index(y[1])
         except:
-            xidx = -1
+            yidx = -1
         # http://python3porting.com/differences.html#comparisons
         return (yidx - xidx) or ((x > y) - (x < y))
 
@@ -347,16 +348,11 @@ class CommandNotFound(object):
                 self.install_prompt(packages[0][0])
             else:
                 print(_("To run '%(command)s' please ask your administrator to install the package '%(package)s'") % {'command': command, 'package': packages[0][0]}, file=sys.stderr)
-            if not packages[0][1] in self.sources_list:
-                print(_("You will have to enable the component called '%s'") % packages[0][1], file=sys.stderr)
         elif len(packages) > 1 and len(snaps) == 0:
-            packages.sort(key=cmp_to_key(self.sortByComponent))
+            #packages.sort(key=cmp_to_key(self.sortByComponent))
             print(_("The program '%s' can be found in the following packages:") % command, file=sys.stderr)
             for package in packages:
-                if package[1] in self.sources_list:
-                    print(" * %s" % package[0], file=sys.stderr)
-                else:
-                    print(" * %s" % package[0] + " (" + _("You will have to enable component called '%s'") % package[1] + ")", file=sys.stderr)
+                print(" * %s" % package[0], file=sys.stderr)
             if posix.geteuid() == 0:
                 print(_("Try: %s <selected package>") % "apt install", file=sys.stderr)
             elif self.user_can_sudo:
@@ -364,7 +360,7 @@ class CommandNotFound(object):
             else:
                 print(_("Ask your administrator to install one of them"), file=sys.stderr)
         elif len(packages) > 0 and len(snaps) > 0:
-            packages.sort(key=cmp_to_key(self.sortByComponent))
+            #packages.sort(key=cmp_to_key(self.sortByComponent))
             print(_("The program '%s' can be found:") % command, file=sys.stderr)
             for snap in snaps:
                 print(" + snap '%s' " % snap[0], file=sys.stderr)

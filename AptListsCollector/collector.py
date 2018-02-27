@@ -127,7 +127,7 @@ class AptListsCollector:
                             """
                             INSERT INTO commands (command, pkgID) VALUES (?, ?);
                             """, (command, pkg_id))
-
+                        
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.DEBUG)
