@@ -94,7 +94,7 @@ class AptListsCollector:
                 # allow 
                 if tagf.section.get("cnf-pkgname"):
                     pkgname = tagf.section["cnf-pkgname"]
-                version=tagf.section["version"]
+                version=tagf.section.get("version", "")
                 for command in tagf.section["commands"].split(","):
                     # see if we have the command already
                     already_in_db=con.execute(

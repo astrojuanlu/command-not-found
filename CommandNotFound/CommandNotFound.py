@@ -32,13 +32,13 @@ class SqliteDatabase(object):
         results = []
         for row in self.con.execute(
                 """
-                SELECT packages.name, packages.component
+                SELECT packages.name, packages.version, packages.component
                 FROM commands
                 INNER JOIN packages on packages.pkgID = commands.pkgID
                 WHERE commands.command=?
                 ORDER BY packages.priority DESC
                 """, (command,)).fetchall():
-            results.append( (row[0], row[1]) )
+            results.append( (row[0], row[1], row[2]) )
         return results
         
         
@@ -102,7 +102,7 @@ class CommandNotFound(object):
             return possible_alternatives
         for w in similar_words(word):
             packages = self.get_packages(w)
-            for (package, comp) in packages:
+            for (package, ver, comp) in packages:
                 possible_alternatives.append((w, package, comp))
         return possible_alternatives
 
@@ -112,7 +112,7 @@ class CommandNotFound(object):
             print(_("No command '%s' found, but there are %s similar ones") % (word, len(mispell_packages)), file=sys.stderr)
         elif len(mispell_packages)+len(mispell_snaps) > 0:
             print(_("No command '%s' found, did you mean:") % word, file=sys.stderr)
-            for (w, p) in mispell_snaps:
+            for (w, p, ver) in mispell_snaps:
                 print(_(" Command '%s' from snap '%s'") % (w, p), file=sys.stderr)
             for (w, p, c) in mispell_packages:
                 print(_(" Command '%s' from package '%s' (%s)") % (w, p, c), file=sys.stderr)
@@ -140,9 +140,9 @@ class CommandNotFound(object):
             return set(), set()
         for snap in snaps:
             if snap["Command"] == command:
-                exact_result.add((snap["Snap"], snap["Command"]))
+                exact_result.add((snap["Snap"], snap["Command"], snap.get("Version")))
             else:
-                mispell_result.add((snap["Snap"], snap["Command"]))
+                mispell_result.add((snap["Snap"], snap["Command"], snap.get("Version")))
         return exact_result, mispell_result
     
     def getBlacklist(self):
@@ -238,42 +238,61 @@ class CommandNotFound(object):
             mispell_packages = self.spelling_suggestions(command)
             self.print_spelling_suggestions(command, mispell_packages, mispell_snaps)
         elif len(snaps) > 0 and len(packages) == 0:
-            print(_("The program '%s' can be found in the following snaps:") % command, file=sys.stderr)
+            # use something like jinja (just more lightweight)
+            print()
+            print(_("The command '%s' can be installed as:") % command, file=sys.stderr)
+            print()
             for snap in snaps:
-                print(" + %s" % snap[0], file=sys.stderr)
+                ver = ""
+                if snap[2]:
+                    ver = " (%s) " % snap[2]
+                print(" snap %s%s" % (snap[0], ver), file=sys.stderr)
+            print()
+            print(_("See 'snap info '%s' for additional versions.") % command)
+            print()
         elif len(packages) == 1 and len(snaps) == 0:
-            print(_("The program '%s' is currently not installed. ") % command, end="", file=sys.stderr)
+            print(_("The command '%s' can be intsalled by typing: ") % command, end="", file=sys.stderr)
             if posix.geteuid() == 0:
-                print(_("You can install it by typing:"), file=sys.stderr)
                 print("apt install %s" % packages[0][0], file=sys.stderr)
                 self.install_prompt(packages[0][0])
             elif self.user_can_sudo:
-                print(_("You can install it by typing:"), file=sys.stderr)
                 print("sudo apt install %s" % packages[0][0], file=sys.stderr)
                 self.install_prompt(packages[0][0])
             else:
-                print(_("To run '%(command)s' please ask your administrator to install the package '%(package)s'") % {'command': command, 'package': packages[0][0]}, file=sys.stderr)
-                if not packages[0][1] in self.sources_list:
-                    print(_("You will have to enable the component called '%s'") % packages[0][1], file=sys.stderr)
+                print("apt install %s" % packages[0][0], file=sys.stderr)
+                print(_("Please ask your administrator.'"))
+                if not packages[0][2] in self.sources_list:
+                    print(_("You will have to enable the component called '%s'") % packages[0][2], file=sys.stderr)
         elif len(packages) > 1 and len(snaps) == 0:
-            print(_("The program '%s' can be found in the following packages:") % command, file=sys.stderr)
+            print()
+            print(_("The command '%s' can be installed as:") % command, file=sys.stderr)
             for package in packages:
-                if package[1] in self.sources_list:
-                    print(" * %s" % package[0], file=sys.stderr)
+                if package[2] in self.sources_list:
+                    print(" deb %s" % package[0], file=sys.stderr)
                 else:
-                    print(" * %s" % package[0] + " (" + _("You will have to enable component called '%s'") % package[1] + ")", file=sys.stderr)
+                    ver = ""
+                    if package[1]:
+                        ver = " (%s) " % package[1]
+                    print(" deb %s" % (package[0], ver) + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=sys.stderr)
             if posix.geteuid() == 0:
                 print(_("Try: %s <selected package>") % "apt install", file=sys.stderr)
             elif self.user_can_sudo:
                 print(_("Try: %s <selected package>") % "sudo apt install", file=sys.stderr)
             else:
-                print(_("Ask your administrator to install one of them"), file=sys.stderr)
+                print(_("Ask your administrator to install one of them."), file=sys.stderr)
         elif len(packages) > 0 and len(snaps) > 0:
-            print(_("The program '%s' can be found:") % command, file=sys.stderr)
+            print()
+            print(_("The command '%s' can be installed as:") % command, file=sys.stderr)
+            print()
             for snap in snaps:
-                print(" + snap '%s' " % snap[0], file=sys.stderr)
+                ver=""
+                if snap[2]:
+                    ver = " (%s) " % snap[2]
+                print(" snap %s%s" % (snap[0], ver), file=sys.stderr)
             for package in packages:
-                print(" * deb '%s'" % package[0], file=sys.stderr)
-
+                print(" deb %s" % package[0], file=sys.stderr)
+            print()
+            print(_("See 'snap info %s' for additional versions.") % command)
+            print()
                 
         return len(packages) > 0 or len(snaps) > 0
