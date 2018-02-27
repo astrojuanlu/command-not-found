@@ -9,11 +9,12 @@ import apt_pkg
 import sqlite3
 
 
-createSQL="""
+create_db_sql="""
            CREATE TABLE IF NOT EXISTS "commands" 
            (
-            [command] TEXT PRIMARY KEY NOT NULL,
+            [cmdID] INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
             [pkgID] INTEGER NOT NULL,
+            [command] TEXT,
             FOREIGN KEY ([pkgID]) REFERENCES "pkgs" ([pkgID])
            );
            CREATE TABLE IF NOT EXISTS "packages"
@@ -23,7 +24,7 @@ createSQL="""
             [version] TEXT,
             [priority] INTEGER
            );
-           CREATE INDEX idx_packages_name ON packages (name);
+           CREATE INDEX IF NOT EXISTS idx_commands_command ON commands (command);
 """
 
 # FIXME:
@@ -39,7 +40,7 @@ class AptListsCollector:
     def create(self, dbname):
         tmpdb = dbname+".tmp"
         with sqlite3.connect(tmpdb) as con:
-            con.executescript(createSQL)
+            con.executescript(create_db_sql)
             self._fill_commands(con)
         # put in place
         os.rename(tmpdb, dbname)
@@ -70,8 +71,8 @@ class AptListsCollector:
                             SELECT packages.pkgID, name, version 
                             FROM commands 
                             INNER JOIN packages on packages.pkgID = commands.pkgID
-                            WHERE command=?;
-                            """, (command,)).fetchone()
+                            WHERE commands.command=? AND packages.name=?;
+                            """, (command, pkgname)).fetchone()
                         if already_in_db:
                             # we found a version that is higher what we have
                             # in the DB -> remove current, insert higher
