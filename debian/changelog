@@ -1,3 +1,9 @@
+command-not-found (18.04.0~pre1) UNRELEASED; urgency=medium
+
+  * New version that prepares for "Command-*" index files
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 27 Feb 2018 18:15:31 +0100
+
 command-not-found (0.3ubuntu18.04.0~pre4) bionic; urgency=medium
 
   * CommandNotFound/CommandNotFound.py:
