@@ -86,7 +86,6 @@ class CommandNotFound(object):
     legacy_db = "/usr/share/command-not-found/commands.db"
     
     def __init__(self, data_dir="/usr/share/command-not-found"):
-        self.priority_overrides = []
         self.sources_list = self._getSourcesList()
         # a new style DB means we can skip loading the old legacy static DB
         if os.path.exists(self.new_db):
@@ -270,10 +269,7 @@ class CommandNotFound(object):
                 if package[2] in self.sources_list:
                     print(" deb %s" % package[0], file=sys.stderr)
                 else:
-                    ver = ""
-                    if package[1]:
-                        ver = " (%s) " % package[1]
-                    print(" deb %s" % (package[0], ver) + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=sys.stderr)
+                    print(" deb %s" % package[0] + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=sys.stderr)
             if posix.geteuid() == 0:
                 print(_("Try: %s <selected package>") % "apt install", file=sys.stderr)
             elif self.user_can_sudo:
@@ -290,7 +286,10 @@ class CommandNotFound(object):
                     ver = " (%s) " % snap[2]
                 print(" snap %s%s" % (snap[0], ver), file=sys.stderr)
             for package in packages:
-                print(" deb %s" % package[0], file=sys.stderr)
+                ver=""
+                if package[2]:
+                    ver = " (%s) " % package[1]
+                print(" deb %s%s" % (package[0], ver), file=sys.stderr)
             print()
             print(_("See 'snap info %s' for additional versions.") % command)
             print()
