@@ -2,19 +2,10 @@
 
 set -e
 
-cd UnifiedDataExtractor
+cd AptListsCollector
 
-# backup copy 
-if [ -e scan.data ]; then
-    cp scan.data scan.data-old
-fi
+# the commands-not-found data is currently extracted here
+scp -r nusakan.canonical.com:~mvo/cnf-extractor/command-not-found-extractor/dists/ .
+find dists/ -name "*.xz" -o -name "*.gz" | xargs rm -f
 
-# archive data is extracted here
-scp nusakan.canonical.com:~mvo/archive-crawler/mvo/data/scan.data .
-
-# cleanup
-rm -f scan.1 scan.2
-
-if [ -e scan.data-old ]; then
-    ./diff-scan-data scan.data-old scan.data|less
-fi
+./collector.py ./dists commands.db

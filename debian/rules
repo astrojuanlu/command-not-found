@@ -15,13 +15,12 @@ override_dh_auto_build:
 		$$python setup.py build; \
 	done
 	# build the binary database
-	(cd UnifiedDataExtractor;  \
-	 ./create-binary-database; \
-	  mv *.db ../data/programs.d/)
+	(cd AptListsCollector;  \
+	 ./collector.py ./dists commands.db; \
+	  mv commands.db ../data/)
 
 override_dh_auto_clean:
 	rm -rf build
-	rm -f UnifiedDataExtractor/scan.data-old
 	find -name __pycache__ -print0 | xargs -0r rm -rf
 
 override_dh_auto_install:
