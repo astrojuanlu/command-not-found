@@ -239,15 +239,15 @@ class CommandNotFound(object):
         elif len(snaps) > 0 and len(packages) == 0:
             # use something like jinja (just more lightweight)
             print()
-            print(_("The command '%s' can be installed as:") % command, file=sys.stderr)
+            print(_("The command '%s' can be installed from the following snaps:") % command, file=sys.stderr)
             print()
             for snap in snaps:
                 ver = ""
                 if snap[2]:
                     ver = " (%s) " % snap[2]
-                print(" snap %s%s" % (snap[0], ver), file=sys.stderr)
+                print(" %s%s" % (snap[0], ver), file=sys.stderr)
             print()
-            print(_("See 'snap info '%s' for additional versions.") % command)
+            print(_("See 'snap info %s' for additional versions.") % command)
             print()
         elif len(packages) == 1 and len(snaps) == 0:
             print(_("The command '%s' can be intsalled by typing: ") % command, end="", file=sys.stderr)
@@ -264,12 +264,12 @@ class CommandNotFound(object):
                     print(_("You will have to enable the component called '%s'") % packages[0][2], file=sys.stderr)
         elif len(packages) > 1 and len(snaps) == 0:
             print()
-            print(_("The command '%s' can be installed as:") % command, file=sys.stderr)
+            print(_("The command '%s' can be installed from the following apt packages:") % command, file=sys.stderr)
             for package in packages:
                 if package[2] in self.sources_list:
-                    print(" deb %s" % package[0], file=sys.stderr)
+                    print(" %s" % package[0], file=sys.stderr)
                 else:
-                    print(" deb %s" % package[0] + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=sys.stderr)
+                    print(" %s" % package[0] + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=sys.stderr)
             if posix.geteuid() == 0:
                 print(_("Try: %s <selected package>") % "apt install", file=sys.stderr)
             elif self.user_can_sudo:
