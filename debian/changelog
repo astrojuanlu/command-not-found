@@ -1,8 +1,17 @@
-command-not-found (18.04.0~pre1) UNRELEASED; urgency=medium
+command-not-found (18.04.0~pre1) bionic; urgency=medium
 
-  * New version that prepares for "Command-*" index files
+  * New version:
+    - switch from gdbm to sqlite (smaller files and faster searches)
+    - will fetch "dists/bionic/*/binary-*/cnf/Commands-* files
+      once the archive provides them
+    - CLI output follows what is outlined in LP: #1749777
+    - command-not-found-data switched to consume Commands-* files
+      (package can be dropped/emptied once server side Commands-* files
+       are available)
+    - support for suggestions based on snap packages
+    - add autopkgtest to the package
 
- -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 27 Feb 2018 18:15:31 +0100
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Wed, 28 Feb 2018 14:26:58 +0100
 
 command-not-found (0.3ubuntu18.04.0~pre4) bionic; urgency=medium
 
