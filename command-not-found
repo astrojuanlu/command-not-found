@@ -90,5 +90,6 @@ def main():
         if not cnf.advise(args[0], options.ignore_installed) and not options.no_failure_msg:
             print(_("%s: command not found") % args[0], file=sys.stderr)
 
+
 if __name__ == "__main__":
     crash_guard(main, BUG_REPORT_URL, __version__)

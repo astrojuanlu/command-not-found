@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+
+import os
+
+from AptListsCollector.collector import AptListsCollector
+from CommandNotFound import CommandNotFound
+
+
+if __name__ == "__main__":
+    db = CommandNotFound.new_db
+    if not os.access(os.path.dirname(db), os.W_OK):
+        print(_("datbase directory %s not writable" % db))
+        sys.exit(0)
+
+    # FIXME: skip partial/ directory
+    col = AptListsCollector("/var/lib/apt/lists/")
+    col.create(db)
+

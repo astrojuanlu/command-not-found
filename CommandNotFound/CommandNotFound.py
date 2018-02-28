@@ -64,6 +64,12 @@ def user_can_sudo():
                 grp.getgrnam("admin")[2] in groups)
     except KeyError:
         return False
+
+
+# the new style DB - if that exists we skip the legacy DB 
+new_db = "/var/lib/command-not-found/commands.db"
+# the legacy DB shipped in the command-not-found-data package
+legacy_db = "/usr/share/command-not-found/commands.db"
         
 
 class CommandNotFound(object):
@@ -80,18 +86,13 @@ class CommandNotFound(object):
         "/usr/local/sbin",
         "/usr/games")
 
-    # the new style DB - if that exists we skip the legacy DB 
-    new_db = "/var/lib/command-not-found/commands.db"
-    # the legacy DB shipped in the command-not-found-data package
-    legacy_db = "/usr/share/command-not-found/commands.db"
-    
     def __init__(self, data_dir="/usr/share/command-not-found"):
         self.sources_list = self._getSourcesList()
         # a new style DB means we can skip loading the old legacy static DB
-        if os.path.exists(self.new_db):
-            self.db = SqliteDatabase(self.new_db)
+        if os.path.exists(new_db):
+            self.db = SqliteDatabase(new_db)
         else:
-            self.db = SqliteDatabase(self.legacy_db)
+            self.db = SqliteDatabase(legacy_db)
         self.user_can_sudo = user_can_sudo()
 
     def spelling_suggestions(self, word, min_len=3):
