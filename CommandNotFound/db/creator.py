@@ -104,9 +104,11 @@ class DbCreator:
             while tagf.step():
                 self.stats["total"] += 1
                 pkgname=tagf.section["name"]
-                # allow 
-                if tagf.section.get("cnf-pkgname"):
-                    pkgname = tagf.section["cnf-pkgname"]
+                # allow to override the viisble pkgname to accomodate for
+                # cases like "python2.7" which is part of python2.7-minimal
+                # but users should just install python2.7
+                if tagf.section.get("visible-pkgname"):
+                    pkgname = tagf.section["visible-pkgname"]
                 version=tagf.section.get("version", "")
                 for command in tagf.section["commands"].split(","):
                     # see if we have the command already
@@ -147,7 +149,7 @@ class DbCreator:
                         pkg_id = have_pkg[0]
                     else:
                         priority = component_priorities[component]
-                        priority += int(tagf.section.get("cnf-priority-bonus", "0"))
+                        priority += int(tagf.section.get("priority-bonus", "0"))
                         with measure("sql_insert_pkg", self.stats):
                             cur=con.execute(
                                 """
