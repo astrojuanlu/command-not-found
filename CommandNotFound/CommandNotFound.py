@@ -250,7 +250,7 @@ class CommandNotFound(object):
             print(_("See 'snap info %s' for additional versions.") % command)
             print()
         elif len(packages) == 1 and len(snaps) == 0:
-            print(_("The command '%s' can be intsalled by typing: ") % command, end="", file=sys.stderr)
+            print(_("The command '%s' can be intsalled by typing: ") % command, file=sys.stderr)
             if posix.geteuid() == 0:
                 print("apt install %s" % packages[0][0], file=sys.stderr)
                 self.install_prompt(packages[0][0])
@@ -265,17 +265,20 @@ class CommandNotFound(object):
         elif len(packages) > 1 and len(snaps) == 0:
             print()
             print(_("The command '%s' can be installed from the following apt packages:") % command, file=sys.stderr)
+            print()
             for package in packages:
                 if package[2] in self.sources_list:
                     print(" %s" % package[0], file=sys.stderr)
                 else:
                     print(" %s" % package[0] + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=sys.stderr)
+            print()
             if posix.geteuid() == 0:
                 print(_("Try: %s <selected package>") % "apt install", file=sys.stderr)
             elif self.user_can_sudo:
                 print(_("Try: %s <selected package>") % "sudo apt install", file=sys.stderr)
             else:
                 print(_("Ask your administrator to install one of them."), file=sys.stderr)
+            print()
         elif len(packages) > 0 and len(snaps) > 0:
             print()
             print(_("The command '%s' can be installed as:") % command, file=sys.stderr)
