@@ -6,7 +6,7 @@ echo "Ensure apt integration is installed"
 apt-config dump | grep -i Post-Invoke-Success | grep cnf-update-db
 
 echo "Ensure apt update runs without errors"
-apt update
+apt-get update
 
 echo "Ensure we have results from c-n-f"
 /usr/lib/command-not-found --ignore-installed vim 2>&1 | grep vim
