@@ -9,12 +9,12 @@ echo "Ensure apt update runs without errors"
 apt update
 
 echo "Ensure we have results from c-n-f"
-/usr/lib/command-not-found --ignore-installed vim | grep vim
-/usr/lib/command-not-found --ignore-installed vim | grep vim-tiny
+/usr/lib/command-not-found --ignore-installed vim 2>&1 | grep vim
+/usr/lib/command-not-found --ignore-installed vim 2>&1 | grep vim-tiny
 
 
 echo "Add testuser"
 adduser --gecos="no" --disabled-password testuser
 
 echo "Ensure c-n-f works as user"
-su -l testuser -c "/usr/lib/command-not-found --ignore-installed konsole" | grep konsole
+su -l testuser -c "/usr/lib/command-not-found --ignore-installed konsole" 2>&1 | grep konsole
