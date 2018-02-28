@@ -5,7 +5,7 @@ import logging
 import os
 import sqlite3
 import sys
-
+import time
 
 import apt_pkg
 apt_pkg.init()
@@ -43,6 +43,7 @@ create_db_sql="""
             [priority] INTEGER
            );
            CREATE INDEX IF NOT EXISTS idx_commands_command ON commands (command);
+           CREATE INDEX IF NOT EXISTS idx_packages_name ON packages (name);
 """
 
 # FIXME:
@@ -54,11 +55,23 @@ create_db_sql="""
 # - add "last-mtime" into the DB, then we can skip all packages files
 #   where the mtime is older and we only need to update the DB
 
+class measure:
+    def __init__(self, what, stats):
+        self.what = what
+        self.stats = stats
+    def __enter__(self):
+        self.now = time.time()
+    def __exit__(self, *args):
+        if not self.what in self.stats:
+            self.stats[self.what] = 0
+        self.stats[self.what] += time.time() - self.now
+
+
 class AptListsCollector:
     def __init__(self, files):
         self.files = files
         self.primary_arch = apt_pkg.get_architectures()[0]
-        self.total = 0
+        self.stats = {"total": 0,"total_time": time.time()}
     def create(self, dbname):
         tmpdb = dbname+".tmp"
         with sqlite3.connect(tmpdb) as con:
@@ -69,7 +82,9 @@ class AptListsCollector:
     def _fill_commands(self, con):
         for f in self.files:
             self._parse_single_commands_file(con, f)
-        logging.info("processed %i packages" % self.total)
+        self.stats["total_time"] = time.time() - self.stats["total_time"]
+        logging.info("processed %i packages in %.2fs" % (
+            self.stats["total"], self.stats["total_time"]))
     def _parse_single_commands_file(self, con, path):
         with open(path) as fp:
             tagf = apt_pkg.TagFile(fp)
@@ -88,7 +103,7 @@ class AptListsCollector:
                 return
             # step over the pkgs
             while tagf.step():
-                self.total += 1
+                self.stats["total"] += 1
                 pkgname=tagf.section["name"]
                 # allow 
                 if tagf.section.get("cnf-pkgname"):
@@ -96,58 +111,65 @@ class AptListsCollector:
                 version=tagf.section.get("version", "")
                 for command in tagf.section["commands"].split(","):
                     # see if we have the command already
-                    already_in_db=con.execute(
-                        """
-                        SELECT packages.pkgID, name, version 
-                        FROM commands 
-                        INNER JOIN packages on packages.pkgID = commands.pkgID
-                        WHERE commands.command=? AND packages.name=?;
-                        """, (command, pkgname)).fetchone()
+                    with measure("sql_already_db", self.stats):
+                        already_in_db=con.execute(
+                            """
+                            SELECT packages.pkgID, name, version 
+                            FROM commands 
+                            INNER JOIN packages on packages.pkgID = commands.pkgID
+                            WHERE commands.command=? AND packages.name=?;
+                            """, (command, pkgname)).fetchone()
                     if already_in_db:
                         # we found a version that is higher what we have
                         # in the DB -> remove current, insert higher
                         if apt_pkg.version_compare(version, already_in_db[2]) > 0:
                             logging.debug("replacing exiting %s in DB (higher version)" % command)
-                            con.execute(
-                                """
-                                DELETE FROM packages WHERE pkgID=?
-                                """, (already_in_db[0],))
-                            con.execute(
-                                """
-                                DELETE FROM commands WHERE pkgID=?
-                                """, (already_in_db[0],))
+                            with measure("sql_delete_already_in_db", self.stats):
+                                con.execute(
+                                    """
+                                    DELETE FROM packages WHERE pkgID=?
+                                    """, (already_in_db[0],))
+                                con.execute(
+                                    """
+                                    DELETE FROM commands WHERE pkgID=?
+                                    """, (already_in_db[0],))
                         else:
                             logging.debug("skipping %s from %s (lower/same version)" % (command, suite))
                             continue
                     logging.debug("adding %s from %s/%s (%s)" % (
                         command, pkgname, version, suite))
                     # insert new data
-                    have_pkg = con.execute(
-                        """
-                        SELECT pkgID from packages WHERE name=?
-                        """, (pkgname,)).fetchone()
+                    with measure("sql_have_pkg", self.stats):
+                        have_pkg = con.execute(
+                            """
+                            SELECT pkgID from packages WHERE name=?
+                            """, (pkgname,)).fetchone()
                     if have_pkg:
                         pkg_id = have_pkg[0]
                     else:
                         priority = component_priorities[component]
                         priority += int(tagf.section.get("cnf-priority-bonus", "0"))
+                        with measure("sql_insert_pkg", self.stats):
+                            cur=con.execute(
+                                """
+                                INSERT INTO packages (name, version, component, priority) VALUES (?, ?, ?, ?);
+                                """, (pkgname, version, component, priority))
+                            pkg_id = cur.lastrowid
+                    with measure("sql_insert_cmd", self.stats):
                         cur=con.execute(
                             """
-                            INSERT INTO packages (name, version, component, priority) VALUES (?, ?, ?, ?);
-                            """, (pkgname, version, component, priority))
-                        pkg_id = cur.lastrowid
-                    cur=con.execute(
-                        """
-                        INSERT INTO commands (command, pkgID) VALUES (?, ?);
-                        """, (command, pkg_id))
+                            INSERT INTO commands (command, pkgID) VALUES (?, ?);
+                            """, (command, pkg_id))
         
 
 if __name__ == "__main__":
-    #logging.basicConfig(level=logging.DEBUG)
+    logging.basicConfig(level=logging.INFO)
     if len(sys.argv) < 3:
-        print("usage: %s <output-db-path> <files...>", sys.argv[0])
-        print(" e.g.: %s commands.db ./dists/*/*/*/Commands-*", sys.argv[0])
+        print("usage: %s <output-db-path> <files...>" % sys.argv[0])
+        print(" e.g.: %s commands.db ./dists/*/*/*/Commands-*" % sys.argv[0])
         print(" e.g.: %s /var/lib/command-not-found/commands.db  /var/lib/apt/lists/*Commands-*", sys.argv[0])
-        os.exit(1)
+        sys.exit(1)
     col = AptListsCollector(sys.argv[2:])
     col.create(sys.argv[1])
+    for stat, amount in col.stats.items():
+        logging.debug("%s: %s" % (stat, amount))
