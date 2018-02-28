@@ -80,87 +80,90 @@ class DbCreator:
         os.rename(tmpdb, dbname)
     def _fill_commands(self, con):
         for f in self.files:
-            self._parse_single_commands_file(con, f)
+            with open(f) as fp:
+                self._parse_single_commands_file(con, fp)
         self.stats["total_time"] = time.time() - self.stats["total_time"]
         logging.info("processed %i packages in %.2fs" % (
             self.stats["total"], self.stats["total_time"]))
-    def _parse_single_commands_file(self, con, path):
-        with open(path) as fp:
-            tagf = apt_pkg.TagFile(fp)
-            # file empty
-            if not tagf.step():
-                return
-            # read header
-            suite=tagf.section["suite"]
-            # FIXME: support backports
-            if suite.endswith("-backports"):
-                return
-            component=tagf.section["component"]
-            arch=tagf.section["arch"]
-            # FIXME: add code for secondary arch handling!
-            if arch != "all" and arch != self.primary_arch:
-                return
-            # step over the pkgs
-            while tagf.step():
-                self.stats["total"] += 1
-                pkgname=tagf.section["name"]
-                # allow to override the viisble pkgname to accomodate for
-                # cases like "python2.7" which is part of python2.7-minimal
-                # but users should just install python2.7
-                if tagf.section.get("visible-pkgname"):
-                    pkgname = tagf.section["visible-pkgname"]
-                version=tagf.section.get("version", "")
-                for command in tagf.section["commands"].split(","):
-                    # see if we have the command already
-                    with measure("sql_already_db", self.stats):
-                        already_in_db=con.execute(
-                            """
-                            SELECT packages.pkgID, name, version 
-                            FROM commands 
-                            INNER JOIN packages on packages.pkgID = commands.pkgID
-                            WHERE commands.command=? AND packages.name=?;
-                            """, (command, pkgname)).fetchone()
-                    if already_in_db:
-                        # we found a version that is higher what we have
-                        # in the DB -> remove current, insert higher
-                        if apt_pkg.version_compare(version, already_in_db[2]) > 0:
-                            logging.debug("replacing exiting %s in DB (higher version)" % command)
-                            with measure("sql_delete_already_in_db", self.stats):
-                                con.execute(
-                                    """
-                                    DELETE FROM packages WHERE pkgID=?
-                                    """, (already_in_db[0],))
-                                con.execute(
-                                    """
-                                    DELETE FROM commands WHERE pkgID=?
-                                    """, (already_in_db[0],))
-                        else:
-                            logging.debug("skipping %s from %s (lower/same version)" % (command, suite))
-                            continue
-                    logging.debug("adding %s from %s/%s (%s)" % (
-                        command, pkgname, version, suite))
-                    # insert new data
-                    with measure("sql_have_pkg", self.stats):
-                        have_pkg = con.execute(
-                            """
-                            SELECT pkgID from packages WHERE name=?
-                            """, (pkgname,)).fetchone()
-                    if have_pkg:
-                        pkg_id = have_pkg[0]
+    def _in_db(self, con, command, pkgname):
+        already_in_db = con.execute(
+            """
+            SELECT packages.pkgID, name, version 
+            FROM commands 
+            INNER JOIN packages on packages.pkgID = commands.pkgID
+            WHERE commands.command=? AND packages.name=?;
+            """, (command, pkgname)).fetchone()
+        return already_in_db
+    def _delete_pkgid(self, con, pkgid):
+        con.execute("DELETE FROM packages WHERE pkgID=?", (pkgid,) )
+        con.execute("DELETE FROM commands WHERE pkgID=?", (pkgid,) )
+    def _get_pkgid(self, con, pkgname):
+        have_pkg = con.execute(
+            "SELECT pkgID from packages WHERE name=?", (pkgname,)).fetchone()
+        if have_pkg:
+            return have_pkg[0]
+        return None
+    def _insert_package(self, con, pkgname, version, component, priority):
+        cur=con.execute("""
+            INSERT INTO packages (name, version, component, priority)
+            VALUES (?, ?, ?, ?);
+            """, (pkgname, version, component, priority))
+        return cur.lastrowid
+    def _insert_command(self, con, command, pkg_id):
+        con.execute("""
+        INSERT INTO commands (command, pkgID) VALUES (?, ?);
+        """, (command, pkg_id))
+    def _parse_single_commands_file(self, con, fp):
+        tagf = apt_pkg.TagFile(fp)
+        # file empty
+        if not tagf.step():
+            return
+        # read header
+        suite=tagf.section["suite"]
+        # FIXME: support backports
+        if suite.endswith("-backports"):
+            return
+        component=tagf.section["component"]
+        arch=tagf.section["arch"]
+        # FIXME: add code for secondary arch handling!
+        if arch != "all" and arch != self.primary_arch:
+            return
+        # step over the pkgs
+        while tagf.step():
+            self.stats["total"] += 1
+            pkgname=tagf.section["name"]
+            # allow to override the viisble pkgname to accomodate for
+            # cases like "python2.7" which is part of python2.7-minimal
+            # but users should just install python2.7
+            if tagf.section.get("visible-pkgname"):
+                pkgname = tagf.section["visible-pkgname"]
+            version=tagf.section.get("version", "")
+            for command in tagf.section["commands"].split(","):
+                # see if we have the command already
+                with measure("sql_already_db", self.stats):
+                    already_in_db=self._in_db(con, command, pkgname)
+                if already_in_db:
+                    # we found a version that is higher what we have
+                    # in the DB -> remove current, insert higher
+                    if apt_pkg.version_compare(version, already_in_db[2]) > 0:
+                        logging.debug("replacing exiting %s in DB (higher version)" % command)
+                        with measure("sql_delete_already_in_db", self.stats):
+                            self._delete_pkgid(con, already_in_db[0])
                     else:
-                        priority = component_priorities[component]
-                        priority += int(tagf.section.get("priority-bonus", "0"))
-                        with measure("sql_insert_pkg", self.stats):
-                            cur=con.execute(
-                                """
-                                INSERT INTO packages (name, version, component, priority) VALUES (?, ?, ?, ?);
-                                """, (pkgname, version, component, priority))
-                            pkg_id = cur.lastrowid
-                    with measure("sql_insert_cmd", self.stats):
-                        cur=con.execute(
-                            """
-                            INSERT INTO commands (command, pkgID) VALUES (?, ?);
-                            """, (command, pkg_id))
+                        logging.debug("skipping %s from %s (lower/same version)" % (command, suite))
+                        continue
+                logging.debug("adding %s from %s/%s (%s)" % (
+                    command, pkgname, version, suite))
+                # insert new data
+                with measure("sql_have_pkg", self.stats):
+                    pkg_id = self._get_pkgid(con, pkgname)
+                if not pkg_id:
+                    priority = component_priorities[component]
+                    priority += int(tagf.section.get("priority-bonus", "0"))
+                    with measure("sql_insert_pkg", self.stats):
+                        pkg_id = self._insert_package(con, pkgname, version, component, priority)
+                with measure("sql_insert_cmd", self.stats):
+                    self._insert_command(con, command, pkg_id)
 
 
 if __name__ == "__main__":
