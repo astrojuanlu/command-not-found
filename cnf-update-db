@@ -3,7 +3,7 @@
 import glob
 import os
 
-from CommandNotFound.db.db import DbCreator
+from CommandNotFound.db.creator import DbCreator
 from CommandNotFound import CommandNotFound
 
 

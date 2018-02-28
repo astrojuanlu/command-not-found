@@ -16,7 +16,7 @@ override_dh_auto_build:
 	done
 	# build the binary database for the current architecture
 	(cd CommandNotFound/db;  \
-	 ./db.py commands.db ./dists/*/*/*/Commands-*; \
+	 ./creator.py commands.db ./dists/*/*/*/Commands-*; \
 	  mv commands.db ../../data/)
 
 override_dh_auto_clean:

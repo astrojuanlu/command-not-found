@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from CommandNotFound.CommandNotFound import SqliteDatabase
-from CommandNotFound.db.db import DbCreator
+from CommandNotFound.db.creator import DbCreator
 
 
 class RegressionTestCase(unittest.TestCase):

@@ -9,9 +9,10 @@ import json
 import os
 import os.path
 import posix
-import sqlite3
 import sys
 import subprocess
+
+from CommandNotFound.db.db import SqliteDatabase
 
 if sys.version >= "3":
     _gettext_method = "gettext"
@@ -19,29 +20,7 @@ else:
     _gettext_method = "ugettext"
 _ = getattr(gettext.translation("command-not-found", fallback=True), _gettext_method)
 
-
-class SqliteDatabase(object):
-
-    def __init__(self, filename):
-        self.con = sqlite3.connect(filename)
-        self.component = ""
-
-    def lookup(self, command):
-        # deal with invalid unicode (LP: #1130444)
-        command = command.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
-        results = []
-        for row in self.con.execute(
-                """
-                SELECT packages.name, packages.version, packages.component
-                FROM commands
-                INNER JOIN packages on packages.pkgID = commands.pkgID
-                WHERE commands.command=?
-                ORDER BY packages.priority DESC
-                """, (command,)).fetchall():
-            results.append( (row[0], row[1], row[2]) )
-        return results
-        
-        
+    
 def similar_words(word):
     """
     return a set with spelling1 distance alternative spellings
