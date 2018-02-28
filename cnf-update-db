@@ -2,6 +2,7 @@
 
 import glob
 import os
+import sys
 
 from CommandNotFound.db.creator import DbCreator
 from CommandNotFound import CommandNotFound
@@ -10,7 +11,7 @@ from CommandNotFound import CommandNotFound
 if __name__ == "__main__":
     db = CommandNotFound.dbpath
     if not os.access(os.path.dirname(db), os.W_OK):
-        print(_("datbase directory %s not writable" % db))
+        print("datbase directory %s not writable" % db)
         sys.exit(0)
 
     command_files = glob.glob("/var/lib/apt/lists/*Commands-*")
