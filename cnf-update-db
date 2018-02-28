@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 
+import glob
 import os
 
 from AptListsCollector.collector import AptListsCollector
@@ -12,7 +13,6 @@ if __name__ == "__main__":
         print(_("datbase directory %s not writable" % db))
         sys.exit(0)
 
-    # FIXME: skip partial/ directory
-    col = AptListsCollector("/var/lib/apt/lists/")
+    col = AptListsCollector(glob.glob("/var/lib/apt/lists/*Commands-*"))
     col.create(db)
 

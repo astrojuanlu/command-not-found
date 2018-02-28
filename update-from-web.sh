@@ -13,4 +13,4 @@ find dists/ -name "*.xz" -o -name "*.gz" | xargs rm -f
 #  archive server)
 find dists/ -name "Commands-*" -exec sed -i '/^version:/d' {} \;
 
-./collector.py ./dists commands.db
+./collector.py commands.db ./dists/*/*/*/Commands-*

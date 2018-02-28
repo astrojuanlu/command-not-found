@@ -55,8 +55,8 @@ create_db_sql="""
 #   where the mtime is older and we only need to update the DB
 
 class AptListsCollector:
-    def __init__(self, rootdir):
-        self.rootdir = rootdir
+    def __init__(self, files):
+        self.files = files
         self.primary_arch = apt_pkg.get_architectures()[0]
         self.total = 0
     def create(self, dbname):
@@ -67,12 +67,11 @@ class AptListsCollector:
         # put in place
         os.rename(tmpdb, dbname)
     def _fill_commands(self, con):
-        for root, _, files in os.walk(self.rootdir):
-            for name in fnmatch.filter(files, "*Commands-*"):
-                self._parse_single_commands_file(con, os.path.join(root, name))
+        for f in self.files:
+            self._parse_single_commands_file(con, f)
         logging.info("processed %i packages" % self.total)
-    def _parse_single_commands_file(self, con, name):
-        with open(name) as fp:
+    def _parse_single_commands_file(self, con, path):
+        with open(path) as fp:
             tagf = apt_pkg.TagFile(fp)
             # file empty
             if not tagf.step():
@@ -146,9 +145,9 @@ class AptListsCollector:
 if __name__ == "__main__":
     #logging.basicConfig(level=logging.DEBUG)
     if len(sys.argv) < 3:
-        print("usage: %s <rootdir> <output-db-path>", sys.argv[0])
-        print(" e.g.: %s ./dists commands.db", sys.argv[0])
-        print(" e.g.: %s /var/lib/apt/lists/ /var/lib/command-not-found/commands.db", sys.argv[0])
+        print("usage: %s <output-db-path> <files...>", sys.argv[0])
+        print(" e.g.: %s commands.db ./dists/*/*/*/Commands-*", sys.argv[0])
+        print(" e.g.: %s /var/lib/command-not-found/commands.db  /var/lib/apt/lists/*Commands-*", sys.argv[0])
         os.exit(1)
-    col = AptListsCollector(sys.argv[1])
-    col.create(sys.argv[2])
+    col = AptListsCollector(sys.argv[2:])
+    col.create(sys.argv[1])
