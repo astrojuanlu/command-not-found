@@ -67,7 +67,7 @@ def user_can_sudo():
 
 
 # the new style DB - if that exists we skip the legacy DB 
-new_db = "/var/lib/command-not-found/commands.db"
+dbpath = "/var/lib/command-not-found/commands.db"
 # the legacy DB shipped in the command-not-found-data package
 legacy_db = "/usr/share/command-not-found/commands.db"
         
@@ -89,8 +89,8 @@ class CommandNotFound(object):
     def __init__(self, data_dir="/usr/share/command-not-found"):
         self.sources_list = self._getSourcesList()
         # a new style DB means we can skip loading the old legacy static DB
-        if os.path.exists(new_db):
-            self.db = SqliteDatabase(new_db)
+        if os.path.exists(dbpath):
+            self.db = SqliteDatabase(dbpath)
         else:
             self.db = SqliteDatabase(legacy_db)
         self.user_can_sudo = user_can_sudo()

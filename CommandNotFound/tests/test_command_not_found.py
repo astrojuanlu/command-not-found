@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from CommandNotFound.CommandNotFound import SqliteDatabase
-from AptListsCollector.collector import AptListsCollector
+from CommandNotFound.db.db import DbCreator
 
 
 class RegressionTestCase(unittest.TestCase):
@@ -14,8 +14,11 @@ class RegressionTestCase(unittest.TestCase):
     def test_lp1130444(self):
         tmpdir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmpdir)
-        
-        col = AptListsCollector(tmpdir)
+
+        mock_commands_file = os.path.join(tmpdir, "Commands-all")
+        with open(mock_commands_file, "w"):
+            pass
+        col = DbCreator([mock_commands_file])
         col.create(os.path.join(tmpdir, "test.db"))
         db = SqliteDatabase(os.path.join(tmpdir, "test.db"))
         self.assertEqual(db.lookup("foo\udcb6"), [])

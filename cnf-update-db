@@ -3,16 +3,16 @@
 import glob
 import os
 
-from AptListsCollector.collector import AptListsCollector
+from CommandNotFound.db.db import DbCreator
 from CommandNotFound import CommandNotFound
 
 
 if __name__ == "__main__":
-    db = CommandNotFound.new_db
+    db = CommandNotFound.dbpath
     if not os.access(os.path.dirname(db), os.W_OK):
         print(_("datbase directory %s not writable" % db))
         sys.exit(0)
 
-    col = AptListsCollector(glob.glob("/var/lib/apt/lists/*Commands-*"))
+    col = DbCreator(glob.glob("/var/lib/apt/lists/*Commands-*"))
     col.create(db)
 

@@ -14,10 +14,10 @@ override_dh_auto_build:
 	set -e; for python in $(PY3); do \
 		$$python setup.py build; \
 	done
-	# build the binary database
-	(cd AptListsCollector;  \
-	 ./collector.py ./dists commands.db; \
-	  mv commands.db ../data/)
+	# build the binary database for the current architecture
+	(cd CommandNotFound/db;  \
+	 ./db.py commands.db ./dists/*/*/*/Commands-*; \
+	  mv commands.db ../../data/)
 
 override_dh_auto_clean:
 	rm -rf build

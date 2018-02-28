@@ -1,6 +1,5 @@
 #!/usr/bin/python3
 
-import fnmatch
 import logging
 import os
 import sqlite3
@@ -67,7 +66,7 @@ class measure:
         self.stats[self.what] += time.time() - self.now
 
 
-class AptListsCollector:
+class DbCreator:
     def __init__(self, files):
         self.files = files
         self.primary_arch = apt_pkg.get_architectures()[0]
@@ -169,7 +168,7 @@ if __name__ == "__main__":
         print(" e.g.: %s commands.db ./dists/*/*/*/Commands-*" % sys.argv[0])
         print(" e.g.: %s /var/lib/command-not-found/commands.db  /var/lib/apt/lists/*Commands-*", sys.argv[0])
         sys.exit(1)
-    col = AptListsCollector(sys.argv[2:])
+    col = DbCreator(sys.argv[2:])
     col.create(sys.argv[1])
     for stat, amount in col.stats.items():
         logging.debug("%s: %s" % (stat, amount))

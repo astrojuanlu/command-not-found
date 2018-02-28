@@ -7,7 +7,7 @@ import glob
 setup(
     name='command-not-found',
     version='0.3',
-    packages=['CommandNotFound', 'AptListsCollector'],
+    packages=['CommandNotFound', 'CommandNotFound.db'],
     scripts=['command-not-found', 'cnf-update-db'],
     cmdclass={"build": build_extra.build_extra,
                 "build_i18n": build_i18n.build_i18n,
