@@ -1,4 +1,4 @@
 Tests: smoke
 Restrictions: needs-root
-Depends: apt
+Depends: command-not-found
 

@@ -3,7 +3,7 @@
 set -e
 
 echo "Ensure apt integration is installed"
-apt-config dump | grep Post-Invoke-Success | grep cnf-update-db
+apt-config dump | grep -i Post-Invoke-Success | grep cnf-update-db
 
 echo "Ensure apt update runs without errors"
 apt update
