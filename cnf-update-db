@@ -13,6 +13,8 @@ if __name__ == "__main__":
         print(_("datbase directory %s not writable" % db))
         sys.exit(0)
 
-    col = DbCreator(glob.glob("/var/lib/apt/lists/*Commands-*"))
-    col.create(db)
+    command_files = glob.glob("/var/lib/apt/lists/*Commands-*")
+    if len(commands_files) > 0:
+        col = DbCreator(command_files)
+        col.create(db)
 
