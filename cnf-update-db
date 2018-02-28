@@ -14,7 +14,7 @@ if __name__ == "__main__":
         sys.exit(0)
 
     command_files = glob.glob("/var/lib/apt/lists/*Commands-*")
-    if len(commands_files) > 0:
+    if len(command_files) > 0:
         col = DbCreator(command_files)
         col.create(db)
 
