@@ -230,7 +230,7 @@ class CommandNotFound(object):
             print(_("See 'snap info %s' for additional versions.") % command)
             print()
         elif len(packages) == 1 and len(snaps) == 0:
-            print(_("The command '%s' can be intsalled by typing: ") % command, file=sys.stderr)
+            print(_("The command '%s' can be installed by typing: ") % command, file=sys.stderr)
             if posix.geteuid() == 0:
                 print("apt install %s" % packages[0][0], file=sys.stderr)
                 self.install_prompt(packages[0][0])
