@@ -23,7 +23,7 @@ X-Python-Version: >= 2.7
 
 Package: command-not-found
 Architecture: all
-Depends: python3-commandnotfound (>= 0.3ubuntu7), ${misc:Depends}
+Depends: python3-commandnotfound (= ${binary:Version}), ${misc:Depends}
 Suggests: snapd
 Description: Suggest installation of packages in interactive bash sessions
  This package will install a handler for command_not_found that looks up
@@ -40,7 +40,7 @@ Package: python3-commandnotfound
 Section: python
 Architecture: all
 Replaces: command-not-found (<< 0.3ubuntu7)
-Depends: command-not-found-data,
+Depends: command-not-found-data (= ${binary:Version}),
          lsb-release,
          python3-apt,
          python3-gdbm,
