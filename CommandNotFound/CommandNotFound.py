@@ -230,7 +230,7 @@ class CommandNotFound(object):
             print(_("See 'snap info %s' for additional versions.") % command)
             print()
         elif len(packages) == 1 and len(snaps) == 0:
-            print(_("The command '%s' can be intsalled by typing: ") % command, file=sys.stderr)
+            print(_("The command '%s' can be installed by typing: ") % command, file=sys.stderr)
             if posix.geteuid() == 0:
                 print("apt install %s" % packages[0][0], file=sys.stderr)
                 self.install_prompt(packages[0][0])
@@ -239,7 +239,7 @@ class CommandNotFound(object):
                 self.install_prompt(packages[0][0])
             else:
                 print("apt install %s" % packages[0][0], file=sys.stderr)
-                print(_("Please ask your administrator.'"))
+                print(_("Please ask your administrator."))
                 if not packages[0][2] in self.sources_list:
                     print(_("You will have to enable the component called '%s'") % packages[0][2], file=sys.stderr)
         elif len(packages) > 1 and len(snaps) == 0:
