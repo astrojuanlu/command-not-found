@@ -1,3 +1,10 @@
+command-not-found (18.04.0~pre3) UNRELEAED; urgency=medium
+
+  * CommandNotFound/CommandNotFound.py:
+    - fix bug in "command-not-found jq" where empty () was shown
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Thu, 08 Mar 2018 15:28:37 +0100
+
 command-not-found (18.04.0~pre2) bionic; urgency=medium
 
   * add versionized dependencies from command-not-found on

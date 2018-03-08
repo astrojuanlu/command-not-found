@@ -281,8 +281,12 @@ class CommandNotFound(object):
                 print(" snap %s%s" % (snap[0], ver), file=sys.stderr)
             for package in packages:
                 ver=""
-                if package[2]:
-                    ver = " (%s) " % package[1]
+                if package[1] and package[2]:
+                    ver = " (%s, %s)" % (package[1], package[2])
+                elif package[1]:
+                    ver = " (%s)" % package[1]
+                elif package[2]:
+                    ver = " (%s) " % package[2]
                 print(" deb %s%s" % (package[0], ver), file=sys.stderr)
             print()
             print(_("See 'snap info %s' for additional versions.") % command)
