@@ -1,7 +1,8 @@
 #!/usr/bin/python
 
-import logging
-logging.basicConfig(level=logging.DEBUG)
+import json
+#import logging
+#logging.basicConfig(level=logging.DEBUG)
 import os
 import shutil
 import tempfile
@@ -20,7 +21,7 @@ class MockAptDB:
     def lookup(self, command):
         return self._db.get(command, [])
 
-
+   
 class CommandNotFoundOutputTest(unittest.TestCase):
 
     def setUp(self):
@@ -41,24 +42,79 @@ class CommandNotFoundOutputTest(unittest.TestCase):
         self.cnf.output_fd.close()
         shutil.rmtree(self.tmpdir)
 
-    def set_mock_snap_cmd_json(self, cmd, json):
+    def set_mock_snap_cmd_json(self, json):
         with open(self.cnf.snap_cmd, "w") as fp:
             fp.write("""#!/bin/sh
 set -e
 
-if [ "$1" != "advise-snap" ] || [ "$2" != "--format=json" ] || 
-   [ "$3" != "--command" ]; then
- echo "incorrectly called"
- exit 11
-fi
-
-if [ "$4" = "%s" ]; then
-        echo '%s'
-else
-        echo '[]'
-fi
-""" % (cmd, json))
+echo '%s'
+""" % json)
         os.chmod(self.cnf.snap_cmd, 0o755)
+
+    def test_single_snap_from_spec(self):
+        spec = """
+# single snap advise
+snaps: spotify:1.0:x-spotify
+with: x-spotify
+
+Command 'x-spotify' not found, but can be installed as:
+
+sudo snap install spotify
+
+"""
+        self._test_spec(spec)
+
+    def test_mixed_results_from_spec(self):
+        spec = """
+# mixed advise
+debs: aws:1.0:x-aws,other-cmd
+snaps: aws-cli:2.0:x-aws
+with: x-aws
+
+Command 'x-aws' not found, but can be installed as:
+
+  aws-cli (2.0, snap)
+  aws (1.0, deb)
+
+See 'snap info <snap name>' for additional versions.
+
+"""
+        self._test_spec(spec)
+        
+    def _test_spec(self, spec):
+        self.cnf.db = MockAptDB({})
+        lines = spec.split("\n")
+        for i, line in enumerate(lines):
+            if line.startswith("debs: "):
+                debs = line[len("debs: "):].split(";")
+                for deb in debs:
+                    l = deb.split(":")
+                    pkgname = l[0]
+                    ver = l[1]
+                    cmds = l[2].split(",")
+                    for cmd in cmds:
+                        if not cmd in self.cnf.db._db:
+                            self.cnf.db._db[cmd] = []
+                        self.cnf.db._db[cmd].append( (pkgname, ver, "main") )
+            if line.startswith("snaps: "):
+                snaps = line[len("snaps: "):].split(";")
+                mock_json = []
+                for snap in snaps:
+                    l = snap.split(":")
+                    name = l[0]
+                    ver = l[1]
+                    cmds = l[2].split(",")
+                    for cmd in cmds:
+                        mock_json.append({"Snap": name, "Command": cmd, "Version": ver})
+                self.set_mock_snap_cmd_json(json.dumps(mock_json))
+            if line.startswith("with: "):
+                cmd = line[len("with: "):]
+                break
+        expected_output = "\n".join(lines[i+1:])
+        self.cnf.advise(cmd)
+        with open(self.cnf.output_fd.name) as fp:
+            output = fp.read()
+        self.assertEqual(output, expected_output)
         
     def test_single_advise_deb(self):
         self.cnf.advise("x-pylint")
@@ -104,7 +160,6 @@ Try: sudo apt install <deb name>
 
     def test_single_advise_snap(self):
         self.set_mock_snap_cmd_json(
-            "x-spotify",
             '[{"Snap": "spotify", "Command": "x-spotify", "Version": "1.0"}]'
         )
         self.cnf.advise("x-spotify")
@@ -120,7 +175,6 @@ sudo snap install spotify
 
     def test_multi_advise_snap(self):
         self.set_mock_snap_cmd_json(
-            "x-foo",
             '[{"Snap": "foo1", "Command": "x-foo", "Version": "1.0"},'
             ' {"Snap": "foo2", "Command": "x-foo", "Version": "2.0"}]'
         )
@@ -140,25 +194,6 @@ See 'snap info <snap name>' for additional versions.
 
     def test_mixed_advise(self):
         self.set_mock_snap_cmd_json(
-            "x-aws",
-            '[{"Snap": "aws-cli", "Command": "x-aws", "Version": "2.0"}]'
-        )
-        self.cnf.advise("x-aws")
-        with open(self.cnf.output_fd.name) as fp:
-            output = fp.read()
-        self.assertEqual(output, """
-
-Command 'x-aws' not found, but can be installed as:
-
-  aws-cli (2.0, snap)
-  aws (1.0, deb)
-
-See 'snap info <snap name>' for additional versions.
-
-"""[1:])
-    def test_mixed_advise(self):
-        self.set_mock_snap_cmd_json(
-            "x-aws",
             '[{"Snap": "aws-cli", "Command": "x-aws", "Version": "2.0"}]'
         )
         self.cnf.advise("x-aws")
@@ -177,7 +212,6 @@ See 'snap info <snap name>' for additional versions.
 
     def test_mixed_fuzzy_advise(self):
         self.set_mock_snap_cmd_json(
-            "x-awsX",
             '[{"Snap": "aws-cli", "Command": "x-aws", "Version": "2.0"}]'
         )
         self.cnf.advise("x-awsX")

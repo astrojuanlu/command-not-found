@@ -78,7 +78,10 @@ class DbTestCase(unittest.TestCase):
 
     def make_mock_commands_file(self, suite, content):
         path = os.path.join(self.tmpdir, "var", "lib", "apt", "lists", "archive.ubuntu.com_ubuntu_dists_%s_Commands-all" % suite)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
+        try:
+            os.makedirs(os.path.dirname(path))
+        except OSError:
+            pass
         with open(path, "w") as fp:
             fp.write(content)
         return path
