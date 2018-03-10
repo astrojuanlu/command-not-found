@@ -194,7 +194,7 @@ class CommandNotFound(object):
         print("", file=self.output_fd)
         if len(mispell_snaps) > 0:
             print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
-        else:
+        elif len(mispell_packages) > 0:
             if self.user_can_sudo:
                 print(_("Try: %s <deb name>") % "sudo apt install", file=self.output_fd)
             else:
@@ -207,7 +207,7 @@ class CommandNotFound(object):
         print("", file=self.output_fd)
         print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
         print("", file=self.output_fd)
-        snap = snaps.pop()
+        snap = snaps[0]
         if posix.geteuid() == 0:
             print("snap install %s" % snap[0], file=self.output_fd)
         elif self.user_can_sudo:
@@ -338,7 +338,8 @@ class CommandNotFound(object):
         logging.debug("got debs: %s snaps: %s" % (packages, snaps))
         if len(packages) == 0 and len(snaps) == 0:
             mispell_packages = self.spelling_suggestions(command)
-            self.print_spelling_suggestions(command, mispell_packages, mispell_snaps)
+            if len(mispell_packages) > 0 or len(mispell_snaps) > 0:
+                self.print_spelling_suggestions(command, mispell_packages, mispell_snaps)
         elif len(packages) == 0 and len(snaps) == 1:
             self.advice_single_snap_package(command, packages, snaps)
         elif len(snaps) > 0 and len(packages) == 0:
@@ -349,5 +350,6 @@ class CommandNotFound(object):
             self.advice_multi_deb_package(command, packages, snaps)
         elif len(packages) > 0 and len(snaps) > 0:
             self.advice_multi_mixed_packages(command, packages, snaps)
-                
-        return len(packages) > 0 or len(snaps) > 0
+
+        return (len(packages) > 0 or len(snaps) > 0 or
+                len(mispell_snaps) > 0 or len(mispell_packages) > 0)
