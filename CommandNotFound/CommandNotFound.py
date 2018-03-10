@@ -1,7 +1,10 @@
 # (c) Zygmunt Krynicki 2005, 2006, 2007, 2008
 # Licensed under GPL, see COPYING for the whole text
 
-from __future__ import print_function
+from __future__ import (
+    print_function,
+    absolute_import,
+)
 
 import gettext
 import grp
