@@ -6,6 +6,7 @@ from __future__ import print_function
 import gettext
 import grp
 import json
+import logging
 import os
 import os.path
 import posix
@@ -65,6 +66,10 @@ class CommandNotFound(object):
         "/usr/local/sbin",
         "/usr/games")
 
+    snap_cmd = "/usr/bin/snap"
+
+    output_fd = sys.stderr
+
     def __init__(self, data_dir="/usr/share/command-not-found"):
         self.sources_list = self._getSourcesList()
         # a new style DB means we can skip loading the old legacy static DB
@@ -85,54 +90,36 @@ class CommandNotFound(object):
                 possible_alternatives.append((w, package, comp, ver))
         return possible_alternatives
 
-    def print_spelling_suggestions(self, word, mispell_packages, mispell_snaps, max_alt=15):
-        """ print spelling suggestions for packages and snaps """
-        if len(mispell_packages)+len(mispell_snaps) > max_alt:
-            print(_("Command '%s' not found, but there are %s similar ones") % (word, len(mispell_packages)), file=sys.stderr)
-        elif len(mispell_packages)+len(mispell_snaps) > 0:
-            print()
-            print(_("Command '%s' not found, did you mean:") % word, file=sys.stderr)
-            print()
-            for (w, p, ver) in mispell_snaps:
-                if ver:
-                    ver = " (%s) " % ver
-                else:
-                    ver = ""
-                print(_("  Command '%s' from snap '%s'%s") % (w, p, ver), file=sys.stderr)
-            for (w, p, c, ver) in mispell_packages:
-                if ver:
-                    ver = " (%s, %s)" % (ver, c)
-                else:
-                    ver = " (%s)" % c
-                print(_("  Command '%s' from package '%s'%s") % (w, p, ver), file=sys.stderr)
-        print()
-
     def get_packages(self, command):
         return self.db.lookup(command)
 
     def get_snaps(self, command):
-        exact_result = set()
-        mispell_result = set()
-        if not os.path.exists("/usr/bin/snap"):
-            return set(), set()
+        exact_result = []
+        mispell_result = []
+        if not os.path.exists(self.snap_cmd):
+            logging.debug("%s not exists" % self.snap_cmd)
+            return [], []
         try:
             with open(os.devnull) as devnull:
                 output = subprocess.check_output(
-                    ["/usr/bin/snap", "advise-snap", "--format=json",
+                    [self.snap_cmd, "advise-snap", "--format=json",
                      "--command", command],
                     stderr=devnull,
                     universal_newlines=True)
-        except subprocess.CalledProcessError:
-            return set(), set()
+        except subprocess.CalledProcessError as e:
+            logging.debug("calling snap advice-snap returned an error: %s" % e)
+            return [], []
+        logging.debug("got %s from snap advise-snap" % output)
         try:
             snaps = json.loads(output)
-        except json.JSONDecodeError:
-            return set(), set()
+        except json.JSONDecodeError as e:
+            logging.debug("cannot decoding json: %s" % e)
+            return [], []
         for snap in snaps:
             if snap["Command"] == command:
-                exact_result.add((snap["Snap"], snap["Command"], snap.get("Version")))
+                exact_result.append((snap["Snap"], snap["Command"], snap.get("Version")))
             else:
-                mispell_result.add((snap["Snap"], snap["Command"], snap.get("Version")))
+                mispell_result.append((snap["Command"], snap["Snap"], snap.get("Version")))
         return exact_result, mispell_result
     
     def getBlacklist(self):
@@ -181,6 +168,127 @@ class CommandNotFound(object):
                 print("%s" % install_command, file=sys.stdout)
                 subprocess.call(install_command.split(), shell=False)
 
+    def print_spelling_suggestions(self, word, mispell_packages, mispell_snaps, max_alt=15):
+        """ print spelling suggestions for packages and snaps """
+        if len(mispell_packages)+len(mispell_snaps) > max_alt:
+            print(_("Command '%s' not found, but there are %s similar ones") % (word, len(mispell_packages)), file=self.output_fd)
+        elif len(mispell_packages)+len(mispell_snaps) > 0:
+            print("", file=self.output_fd)
+            print(_("Command '%s' not found, did you mean:") % word, file=self.output_fd)
+            print("", file=self.output_fd)
+            for (command, snap, ver) in mispell_snaps:
+                if ver:
+                    ver = " (%s)" % ver
+                else:
+                    ver = ""
+                print(_("  command '%s' from snap %s%s") % (command, snap, ver), file=self.output_fd)
+            for (command, package, comp, ver) in mispell_packages:
+                if ver:
+                    ver = " (%s)" % ver
+                else:
+                    ver = ""
+                print(_("  command '%s' from deb %s%s") % (command, package, ver), file=self.output_fd)
+        print("", file=self.output_fd)
+        if len(mispell_snaps) > 0:
+            print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
+        else:
+            if self.user_can_sudo:
+                print(_("Try: %s <deb name>") % "sudo apt install", file=self.output_fd)
+            else:
+                print(_("Try: %s <deb name>") % "apt install", file=self.output_fd)
+        print("", file=self.output_fd)
+        self.output_fd.flush()
+
+    def advice_single_snap_package(self, command, packages, snaps):
+        # use something like jinja (just more lightweight)
+        print("", file=self.output_fd)
+        print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
+        print("", file=self.output_fd)
+        snap = snaps.pop()
+        if posix.geteuid() == 0:
+            print("snap install %s" % snap[0], file=self.output_fd)
+        elif self.user_can_sudo:
+            print("sudo snap install %s" % snap[0], file=self.output_fd)
+        else:
+            print("snap install %s" % snap[0], file=self.output_fd)
+            print(_("Please ask your administrator."))
+        print("", file=self.output_fd)                    
+        self.output_fd.flush()
+        
+    def advice_single_deb_package(self, command, packages, snaps):
+        print("", file=self.output_fd)
+        print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
+        print("", file=self.output_fd)
+        if posix.geteuid() == 0:
+            print("apt install %s" % packages[0][0], file=self.output_fd)
+            self.install_prompt(packages[0][0])
+        elif self.user_can_sudo:
+            print("sudo apt install %s" % packages[0][0], file=self.output_fd)
+            self.install_prompt(packages[0][0])
+        else:
+            print("apt install %s" % packages[0][0], file=self.output_fd)
+            print(_("Please ask your administrator."))
+            if not packages[0][2] in self.sources_list:
+                print(_("You will have to enable the component called '%s'") % packages[0][2], file=self.output_fd)
+        print("", file=self.output_fd)                    
+        self.output_fd.flush()
+
+    def advice_multi_deb_package(self, command, packages, snaps):
+        print("", file=self.output_fd)
+        print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
+        print("", file=self.output_fd)
+        for package in packages:
+            ver = ""
+            if package[1]:
+                ver = "%s, " % (package[1])
+            if package[2] in self.sources_list:
+                print("  %s (%sdeb)" % (package[0], ver), file=self.output_fd)
+            else:
+                print("  %s (%sdeb)" % (package[0], ver) + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=self.output_fd)
+        print("", file=self.output_fd)
+        if posix.geteuid() == 0:
+            print(_("Try: %s <deb name>") % "apt install", file=self.output_fd)
+        elif self.user_can_sudo:
+            print(_("Try: %s <deb name>") % "sudo apt install", file=self.output_fd)
+        else:
+            print(_("Ask your administrator to install one of them."), file=self.output_fd)
+        print("", file=self.output_fd)
+        self.output_fd.flush()
+
+    def advice_multi_snap_packages(self, command, packages, snaps):
+        # use something like jinja (just more lightweight)
+        print("", file=self.output_fd)
+        print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
+        print("", file=self.output_fd)
+        for snap in snaps:
+            ver = " (snap)"
+            if snap[2]:
+                ver = " (%s, snap)" % snap[2]
+            print("  %s%s" % (snap[0], ver), file=self.output_fd)
+        print("", file=self.output_fd)
+        print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
+        print("", file=self.output_fd)
+        self.output_fd.flush()
+
+    def advice_multi_mixed_packages(self, command, packages, snaps):
+        print("", file=self.output_fd)
+        print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
+        print("", file=self.output_fd)
+        for snap in snaps:
+            ver=" (snap)"
+            if snap[2]:
+                ver = " (%s, snap)" % snap[2]
+            print("  %s%s" % (snap[0], ver), file=self.output_fd)
+        for package in packages:
+            ver=" (deb)"
+            if package[1]:
+                ver = " (%s, deb)" % package[1]
+            print("  %s%s" % (package[0], ver), file=self.output_fd)
+        print("", file=self.output_fd)
+        print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
+        print("", file=self.output_fd)
+        self.output_fd.flush()
+        
     def advise(self, command, ignore_installed=False):
         " give advice where to find the given command to stderr "
         def _in_prefix(prefix, command):
@@ -202,16 +310,16 @@ class CommandNotFound(object):
         # check if we have it in a common prefix that may not be in the PATH
         if prefixes and not ignore_installed:
             if len(prefixes) == 1:
-                print(_("Command '%(command)s' is available in '%(place)s'") % {"command": command, "place": os.path.join(prefixes[0], command)}, file=sys.stderr)
+                print(_("Command '%(command)s' is available in '%(place)s'") % {"command": command, "place": os.path.join(prefixes[0], command)}, file=self.output_fd)
             else:
-                print(_("Command '%(command)s' is available in the following places") % {"command": command}, file=sys.stderr)
+                print(_("Command '%(command)s' is available in the following places") % {"command": command}, file=self.output_fd)
                 for prefix in prefixes:
-                    print(" * %s" % os.path.join(prefix, command), file=sys.stderr)
+                    print(" * %s" % os.path.join(prefix, command), file=self.output_fd)
             missing = list(set(prefixes) - set(os.getenv("PATH", "").split(":")))
             if len(missing) > 0:
-                print(_("The command could not be located because '%s' is not included in the PATH environment variable.") % ":".join(missing), file=sys.stderr)
+                print(_("The command could not be located because '%s' is not included in the PATH environment variable.") % ":".join(missing), file=self.output_fd)
                 if "sbin" in ":".join(missing):
-                    print(_("This is most likely caused by the lack of administrative privileges associated with your user account."), file=sys.stderr)
+                    print(_("This is most likely caused by the lack of administrative privileges associated with your user account."), file=self.output_fd)
             return False
 
         # do not give advice if we are in a situation where apt
@@ -224,72 +332,19 @@ class CommandNotFound(object):
             return False
         packages = self.get_packages(command)
         snaps, mispell_snaps = self.get_snaps(command)
+        logging.debug("got debs: %s snaps: %s" % (packages, snaps))
         if len(packages) == 0 and len(snaps) == 0:
             mispell_packages = self.spelling_suggestions(command)
             self.print_spelling_suggestions(command, mispell_packages, mispell_snaps)
+        elif len(packages) == 0 and len(snaps) == 1:
+            self.advice_single_snap_package(command, packages, snaps)
         elif len(snaps) > 0 and len(packages) == 0:
-            # use something like jinja (just more lightweight)
-            print()
-            print(_("Command '%s' not found, but can be installed as:") % command, file=sys.stderr)
-            print()
-            for snap in snaps:
-                ver = ""
-                if snap[2]:
-                    ver = " (%s) " % snap[2]
-                print(" %s%s" % (snap[0], ver), file=sys.stderr)
-            print()
-            print(_("See 'snap info <snap name>' for additional versions."))
-            print()
+            self.advice_multi_snap_packages(command, packages, snaps)
         elif len(packages) == 1 and len(snaps) == 0:
-            print(_("Command '%s' not found, but can be installed as:") % command, file=sys.stderr)
-            if posix.geteuid() == 0:
-                print("apt install %s" % packages[0][0], file=sys.stderr)
-                self.install_prompt(packages[0][0])
-            elif self.user_can_sudo:
-                print("sudo apt install %s" % packages[0][0], file=sys.stderr)
-                self.install_prompt(packages[0][0])
-            else:
-                print("apt install %s" % packages[0][0], file=sys.stderr)
-                print(_("Please ask your administrator."))
-                if not packages[0][2] in self.sources_list:
-                    print(_("You will have to enable the component called '%s'") % packages[0][2], file=sys.stderr)
+            self.advice_single_deb_package(command, packages, snaps)
         elif len(packages) > 1 and len(snaps) == 0:
-            print()
-            print(_("Command '%s' not found, but can be installed as:") % command, file=sys.stderr)
-            print()
-            for package in packages:
-                if package[2] in self.sources_list:
-                    print(" %s" % package[0], file=sys.stderr)
-                else:
-                    print(" %s" % package[0] + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=sys.stderr)
-            print()
-            if posix.geteuid() == 0:
-                print(_("Try: %s <deb name>") % "apt install", file=sys.stderr)
-            elif self.user_can_sudo:
-                print(_("Try: %s <deb name>") % "sudo apt install", file=sys.stderr)
-            else:
-                print(_("Ask your administrator to install one of them."), file=sys.stderr)
-            print()
+            self.advice_multi_deb_package(command, packages, snaps)
         elif len(packages) > 0 and len(snaps) > 0:
-            print()
-            print(_("Command '%s' not found, but can be installed as:") % command, file=sys.stderr)
-            print()
-            for snap in snaps:
-                ver=""
-                if snap[2]:
-                    ver = " (%s) " % snap[2]
-                print(" snap %s%s" % (snap[0], ver), file=sys.stderr)
-            for package in packages:
-                ver=""
-                if package[1] and package[2]:
-                    ver = " (%s, %s)" % (package[1], package[2])
-                elif package[1]:
-                    ver = " (%s)" % package[1]
-                elif package[2]:
-                    ver = " (%s) " % package[2]
-                print(" deb %s%s" % (package[0], ver), file=sys.stderr)
-            print()
-            print(_("See 'snap info %s' for additional versions.") % command)
-            print()
+            self.advice_multi_mixed_packages(command, packages, snaps)
                 
         return len(packages) > 0 or len(snaps) > 0
