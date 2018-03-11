@@ -54,7 +54,7 @@ echo '%s'
     def test_single_snap_from_spec(self):
         spec = """
 # single snap advise
-snaps: spotify:1.0:x-spotify
+snaps: spotify/1.0:x-spotify
 with: x-spotify
 
 Command 'x-spotify' not found, but can be installed as:
@@ -67,8 +67,8 @@ sudo snap install spotify
     def test_mixed_results_from_spec(self):
         spec = """
 # mixed advise
-debs: aws:1.0:x-aws,other-cmd
-snaps: aws-cli:2.0:x-aws
+debs: aws/1.0:x-aws,other-cmd
+snaps: aws-cli/2.0:x-aws
 with: x-aws
 
 Command 'x-aws' not found, but can be installed as:
@@ -89,21 +89,19 @@ See 'snap info <snap name>' for additional versions.
                 debs = line[len("debs: "):].split(";")
                 for deb in debs:
                     l = deb.split(":")
-                    pkgname = l[0]
-                    ver = l[1]
-                    cmds = l[2].split(",")
+                    name, ver = l[0].split("/")
+                    cmds = l[1].split(",")
                     for cmd in cmds:
                         if not cmd in self.cnf.db._db:
                             self.cnf.db._db[cmd] = []
-                        self.cnf.db._db[cmd].append( (pkgname, ver, "main") )
+                        self.cnf.db._db[cmd].append( (name, ver, "main") )
             if line.startswith("snaps: "):
                 snaps = line[len("snaps: "):].split(";")
                 mock_json = []
                 for snap in snaps:
                     l = snap.split(":")
-                    name = l[0]
-                    ver = l[1]
-                    cmds = l[2].split(",")
+                    name, ver = l[0].split("/")
+                    cmds = l[1].split(",")
                     for cmd in cmds:
                         mock_json.append({"Snap": name, "Command": cmd, "Version": ver})
                 self.set_mock_snap_cmd_json(json.dumps(mock_json))

@@ -78,7 +78,7 @@ class CommandNotFound(object):
         # a new style DB means we can skip loading the old legacy static DB
         if os.path.exists(dbpath):
             self.db = SqliteDatabase(dbpath)
-        else:
+        elif os.path.exists(legacy_db):
             self.db = SqliteDatabase(legacy_db)
         self.user_can_sudo = user_can_sudo()
 
