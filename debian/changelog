@@ -1,3 +1,9 @@
+command-not-found (18.04.0~pre5) bionic; urgency=medium
+
+  * fix ftbfs harder (mock posix.geteuid())
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Mon, 12 Mar 2018 12:15:23 +0100
+
 command-not-found (18.04.0~pre4) bionic; urgency=medium
 
   * fix ftbfs
