@@ -142,8 +142,11 @@ class CommandNotFoundOutputTest(unittest.TestCase):
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
         self.cnf = CommandNotFound()
-        self.user_can_sudo = True
         self.cnf.snap_cmd = os.path.join(self.tmpdir, "mock-snap-cmd-%i")
+        # FIXME: add this to the test spec to test the outputs for uid=0/1000
+        #        and for sudo/no-sudo
+        self.cnf.euid = 1000
+        self.cnf.user_can_sudo = True
 
     def tearDown(self):
         shutil.rmtree(self.tmpdir)
@@ -201,7 +204,7 @@ echo '%s'
         # validate
         with open(self.cnf.output_fd.name) as fp:
             output = fp.read()
-        self.assertEqual(output, expected_output, "test %s broken" % test)
+        self.assertEqual(output, expected_output, "test '%s' broken" % test)
         # cleanup
         self.cnf.output_fd.close()
         

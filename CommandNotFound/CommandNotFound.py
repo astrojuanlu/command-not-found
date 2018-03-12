@@ -81,6 +81,7 @@ class CommandNotFound(object):
         elif os.path.exists(legacy_db):
             self.db = SqliteDatabase(legacy_db)
         self.user_can_sudo = user_can_sudo()
+        self.euid = posix.geteuid()
 
     def spelling_suggestions(self, word, min_len=3):
         """ try to correct the spelling """
@@ -163,7 +164,7 @@ class CommandNotFound(object):
                     # Decode the answer so that we get an unicode value
                     answer = answer.decode(sys.stdin.encoding)
             if answer.lower() == _("y"):
-                if posix.geteuid() == 0:
+                if self.euid == 0:
                     command_prefix = ""
                 else:
                     command_prefix = "sudo "
@@ -211,7 +212,7 @@ class CommandNotFound(object):
     def advice_single_snap_package(self, command, packages, snaps):
         self._print_exact_header(command)
         snap = snaps[0]
-        if posix.geteuid() == 0:
+        if self.euid == 0:
             print("snap install %s" % snap[0], file=self.output_fd)
         elif self.user_can_sudo:
             print("sudo snap install %s" % snap[0], file=self.output_fd)
@@ -223,7 +224,7 @@ class CommandNotFound(object):
         
     def advice_single_deb_package(self, command, packages, snaps):
         self._print_exact_header(command)
-        if posix.geteuid() == 0:
+        if self.euid == 0:
             print("apt install %s" % packages[0][0], file=self.output_fd)
             self.install_prompt(packages[0][0])
         elif self.user_can_sudo:
@@ -248,7 +249,7 @@ class CommandNotFound(object):
             else:
                 print("  %s (%sdeb)" % (package[0], ver) + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=self.output_fd)
         print("", file=self.output_fd)
-        if posix.geteuid() == 0:
+        if self.euid == 0:
             print(_("Try: %s <deb name>") % "apt install", file=self.output_fd)
         elif self.user_can_sudo:
             print(_("Try: %s <deb name>") % "sudo apt install", file=self.output_fd)
