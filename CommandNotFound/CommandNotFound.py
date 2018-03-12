@@ -202,11 +202,14 @@ class CommandNotFound(object):
         print("", file=self.output_fd)
         self.output_fd.flush()
 
+    def _print_exact_header(self, command):
+        print(file=self.output_fd)
+        print(_("Command '%(command)s' not found, but can be installed as:") % {
+            'command': command}, file=self.output_fd)
+        print(file=self.output_fd)
+
     def advice_single_snap_package(self, command, packages, snaps):
-        # use something like jinja (just more lightweight)
-        print("", file=self.output_fd)
-        print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
-        print("", file=self.output_fd)
+        self._print_exact_header(command)
         snap = snaps[0]
         if posix.geteuid() == 0:
             print("snap install %s" % snap[0], file=self.output_fd)
@@ -219,9 +222,7 @@ class CommandNotFound(object):
         self.output_fd.flush()
         
     def advice_single_deb_package(self, command, packages, snaps):
-        print("", file=self.output_fd)
-        print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
-        print("", file=self.output_fd)
+        self._print_exact_header(command)
         if posix.geteuid() == 0:
             print("apt install %s" % packages[0][0], file=self.output_fd)
             self.install_prompt(packages[0][0])
@@ -237,9 +238,7 @@ class CommandNotFound(object):
         self.output_fd.flush()
 
     def advice_multi_deb_package(self, command, packages, snaps):
-        print("", file=self.output_fd)
-        print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
-        print("", file=self.output_fd)
+        self._print_exact_header(command)
         for package in packages:
             ver = ""
             if package[1]:
@@ -259,10 +258,7 @@ class CommandNotFound(object):
         self.output_fd.flush()
 
     def advice_multi_snap_packages(self, command, packages, snaps):
-        # use something like jinja (just more lightweight)
-        print("", file=self.output_fd)
-        print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
-        print("", file=self.output_fd)
+        self._print_exact_header(command)
         for snap in snaps:
             ver = " (snap)"
             if snap[2]:
