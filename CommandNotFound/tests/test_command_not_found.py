@@ -14,46 +14,9 @@ from CommandNotFound.CommandNotFound import (
 )
 from CommandNotFound.db.creator import DbCreator
 
-
-class MockAptDB:
-    def __init__(self, db):
-        self._db = db
-    def lookup(self, command):
-        return self._db.get(command, [])
-
-   
-class CommandNotFoundOutputTest(unittest.TestCase):
-
-    def setUp(self):
-        self.tmpdir = tempfile.mkdtemp()
-        self.cnf = CommandNotFound()
-        self.cnf.db = MockAptDB({
-            'x-pylint': [("pylint", "1.0", "universe")],
-            'x-vi': [("vim", "1.0", "main"),
-                     ("neovim", "2.0", "universe"),
-                    ],
-            'x-aws': [("aws", "1.0", "main")],
-        })
-        self.cnf.output_fd = open(os.path.join(self.tmpdir, "output"), "w")
-        self.user_can_sudo = True
-        self.cnf.snap_cmd = os.path.join(self.tmpdir, "mock-snap-cmd")
-
-    def tearDown(self):
-        self.cnf.output_fd.close()
-        shutil.rmtree(self.tmpdir)
-
-    def set_mock_snap_cmd_json(self, json):
-        with open(self.cnf.snap_cmd, "w") as fp:
-            fp.write("""#!/bin/sh
-set -e
-
-echo '%s'
-""" % json)
-        os.chmod(self.cnf.snap_cmd, 0o755)
-
-    def test_single_snap_from_spec(self):
-        spec = """
-# single snap advise
+test_specs = [
+"""
+test: single snap advise
 snaps: spotify/1.0:x-spotify
 with: x-spotify
 
@@ -61,12 +24,9 @@ Command 'x-spotify' not found, but can be installed as:
 
 sudo snap install spotify
 
+""",
 """
-        self._test_spec(spec)
-
-    def test_mixed_results_from_spec(self):
-        spec = """
-# mixed advise
+test: mixed advise
 debs: aws/1.0:x-aws,other-cmd
 snaps: aws-cli/2.0:x-aws
 with: x-aws
@@ -78,12 +38,122 @@ Command 'x-aws' not found, but can be installed as:
 
 See 'snap info <snap name>' for additional versions.
 
+""",
 """
-        self._test_spec(spec)
+test: single advise deb
+debs: pylint/1.0:x-pylint
+with: x-pylint
+
+Command 'x-pylint' not found, but can be installed as:
+
+sudo apt install pylint
+
+""",
+"""
+test: multi advise debs
+debs: vim/1.0:x-vi;neovim/2.0:x-vi
+with: x-vi
+
+Command 'x-vi' not found, but can be installed as:
+
+  vim (1.0, deb)
+  neovim (2.0, deb)
+
+Try: sudo apt install <deb name>
+
+""",
+"""
+test: fuzzy advise debs only
+debs: vim/1.0:x-vi;neovim/2.0:x-vi
+with: x-via
+
+Command 'x-via' not found, did you mean:
+
+  command 'x-vi' from deb vim (1.0)
+  command 'x-vi' from deb neovim (2.0)
+
+Try: sudo apt install <deb name>
+
+""",
+"""
+test: single advise snaps
+snaps: spotify/1.0:x-spotify
+with: x-spotify
+
+Command 'x-spotify' not found, but can be installed as:
+
+sudo snap install spotify
+
+""",
+"""
+test: multi advise snaps
+snaps: foo1/1.0:x-foo;foo2/2.0:x-foo
+with: x-foo
+
+Command 'x-foo' not found, but can be installed as:
+
+  foo1 (1.0, snap)
+  foo2 (2.0, snap)
+
+See 'snap info <snap name>' for additional versions.
+
+""",
+"""
+test: mixed fuzzy advise
+debs: aws/1.0:x-aws,other-cmd
+snaps: aws-cli/2.0:x-aws
+with: x-awsX
+
+Command 'x-awsX' not found, did you mean:
+
+  command 'x-aws' from snap aws-cli (2.0)
+  command 'x-aws' from deb aws (1.0)
+
+See 'snap info <snap name>' for additional versions.
+
+""",
+]
+        
+
+class MockAptDB:
+    def __init__(self):
+        self._db = {}
+    def lookup(self, command):
+        return self._db.get(command, [])
+
+   
+class CommandNotFoundOutputTest(unittest.TestCase):
+
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp()
+        self.cnf = CommandNotFound()
+        self.user_can_sudo = True
+        self.cnf.snap_cmd = os.path.join(self.tmpdir, "mock-snap-cmd-%i")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdir)
+
+    def set_mock_snap_cmd_json(self, json):
+        with open(self.cnf.snap_cmd, "w") as fp:
+            fp.write("""#!/bin/sh
+set -e
+
+echo '%s'
+""" % json)
+        os.chmod(self.cnf.snap_cmd, 0o755)
+
+    def test_from_table(self):
+        for i, spec in enumerate(test_specs):
+            self._test_spec(spec)
         
     def _test_spec(self, spec):
-        self.cnf.db = MockAptDB({})
+        # setup
+        self.cnf.db = MockAptDB()
+        self.set_mock_snap_cmd_json(json.dumps([]))
+        self.cnf.output_fd = open(os.path.join(self.tmpdir, "output"), "w")
+        # read spec
         lines = spec.split("\n")
+        test = "unkown test"
         for i, line in enumerate(lines):
             if line.startswith("debs: "):
                 debs = line[len("debs: "):].split(";")
@@ -105,126 +175,20 @@ See 'snap info <snap name>' for additional versions.
                     for cmd in cmds:
                         mock_json.append({"Snap": name, "Command": cmd, "Version": ver})
                 self.set_mock_snap_cmd_json(json.dumps(mock_json))
+            if line.startswith("test: "):
+                test = line[len("test: "):]
             if line.startswith("with: "):
                 cmd = line[len("with: "):]
                 break
         expected_output = "\n".join(lines[i+1:])
+        # run test
         self.cnf.advise(cmd)
+        # validate
         with open(self.cnf.output_fd.name) as fp:
             output = fp.read()
-        self.assertEqual(output, expected_output)
-        
-    def test_single_advise_deb(self):
-        self.cnf.advise("x-pylint")
-        with open(self.cnf.output_fd.name) as fp:
-            output = fp.read()
-        self.assertEqual(output, """
-
-Command 'x-pylint' not found, but can be installed as:
-
-sudo apt install pylint
-
-"""[1:])
-
-    def test_multi_advise_deb(self):
-        self.cnf.advise("x-vi")
-        with open(self.cnf.output_fd.name) as fp:
-            output = fp.read()
-        self.assertEqual(output, """
-
-Command 'x-vi' not found, but can be installed as:
-
-  vim (1.0, deb)
-  neovim (2.0, deb)
-
-Try: sudo apt install <deb name>
-
-"""[1:])
-
-    def test_multi_fuzzy_advise_deb(self):
-        self.cnf.advise("x-via")
-        with open(self.cnf.output_fd.name) as fp:
-            output = fp.read()
-        self.assertEqual(output, """
-
-Command 'x-via' not found, did you mean:
-
-  command 'x-vi' from deb vim (1.0)
-  command 'x-vi' from deb neovim (2.0)
-
-Try: sudo apt install <deb name>
-
-"""[1:])
-
-    def test_single_advise_snap(self):
-        self.set_mock_snap_cmd_json(
-            '[{"Snap": "spotify", "Command": "x-spotify", "Version": "1.0"}]'
-        )
-        self.cnf.advise("x-spotify")
-        with open(self.cnf.output_fd.name) as fp:
-            output = fp.read()
-        self.assertEqual(output, """
-
-Command 'x-spotify' not found, but can be installed as:
-
-sudo snap install spotify
-
-"""[1:])
-
-    def test_multi_advise_snap(self):
-        self.set_mock_snap_cmd_json(
-            '[{"Snap": "foo1", "Command": "x-foo", "Version": "1.0"},'
-            ' {"Snap": "foo2", "Command": "x-foo", "Version": "2.0"}]'
-        )
-        self.cnf.advise("x-foo")
-        with open(self.cnf.output_fd.name) as fp:
-            output = fp.read()
-        self.assertEqual(output, """
-
-Command 'x-foo' not found, but can be installed as:
-
-  foo1 (1.0, snap)
-  foo2 (2.0, snap)
-
-See 'snap info <snap name>' for additional versions.
-
-"""[1:])
-
-    def test_mixed_advise(self):
-        self.set_mock_snap_cmd_json(
-            '[{"Snap": "aws-cli", "Command": "x-aws", "Version": "2.0"}]'
-        )
-        self.cnf.advise("x-aws")
-        with open(self.cnf.output_fd.name) as fp:
-            output = fp.read()
-        self.assertEqual(output, """
-
-Command 'x-aws' not found, but can be installed as:
-
-  aws-cli (2.0, snap)
-  aws (1.0, deb)
-
-See 'snap info <snap name>' for additional versions.
-
-"""[1:])
-
-    def test_mixed_fuzzy_advise(self):
-        self.set_mock_snap_cmd_json(
-            '[{"Snap": "aws-cli", "Command": "x-aws", "Version": "2.0"}]'
-        )
-        self.cnf.advise("x-awsX")
-        with open(self.cnf.output_fd.name) as fp:
-            output = fp.read()
-        self.assertEqual(output, """
-
-Command 'x-awsX' not found, did you mean:
-
-  command 'x-aws' from snap aws-cli (2.0)
-  command 'x-aws' from deb aws (1.0)
-
-See 'snap info <snap name>' for additional versions.
-
-"""[1:])
+        self.assertEqual(output, expected_output, "test %s broken" % test)
+        # cleanup
+        self.cnf.output_fd.close()
         
 
 class RegressionTestCase(unittest.TestCase):
