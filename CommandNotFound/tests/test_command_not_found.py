@@ -26,7 +26,7 @@ sudo snap install spotify
 
 """,
 """
-test: mixed advise
+test: mixed advise, single snap
 debs: aws/1.0:x-aws,other-cmd
 snaps: aws-cli/2.0:x-aws
 with: x-aws
@@ -34,6 +34,21 @@ with: x-aws
 Command 'x-aws' not found, but can be installed as:
 
   aws-cli (2.0, snap)
+  aws (1.0, deb)
+
+See 'snap info aws-cli' for additional versions.
+
+""",
+"""
+test: mixed advise, multi-snap
+debs: aws/1.0:x-aws,other-cmd
+snaps: aws-cli/2.0:x-aws;aws-cli-compat/0.1:x-aws
+with: x-aws
+
+Command 'x-aws' not found, but can be installed as:
+
+  aws-cli (2.0, snap)
+  aws-cli-compat (0.1, snap)
   aws (1.0, deb)
 
 See 'snap info <snap name>' for additional versions.

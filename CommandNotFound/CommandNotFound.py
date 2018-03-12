@@ -270,9 +270,7 @@ class CommandNotFound(object):
         self.output_fd.flush()
 
     def advice_multi_mixed_packages(self, command, packages, snaps):
-        print("", file=self.output_fd)
-        print(_("Command '%s' not found, but can be installed as:") % command, file=self.output_fd)
-        print("", file=self.output_fd)
+        self._print_exact_header(command)
         for snap in snaps:
             ver=" (snap)"
             if snap[2]:
@@ -284,7 +282,10 @@ class CommandNotFound(object):
                 ver = " (%s, deb)" % package[1]
             print("  %s%s" % (package[0], ver), file=self.output_fd)
         print("", file=self.output_fd)
-        print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
+        if len(snaps) == 1:
+            print(_("See 'snap info %s' for additional versions.") % snaps[0][0], file=self.output_fd)
+        else:
+            print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
         print("", file=self.output_fd)
         self.output_fd.flush()
         
