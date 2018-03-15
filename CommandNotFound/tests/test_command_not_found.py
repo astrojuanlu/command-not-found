@@ -127,6 +127,14 @@ Command 'x-awsX' not found, did you mean:
 See 'snap info <snap name>' for additional versions.
 
 """,
+"""
+test: many mispellings just prints a summary
+debs: lsa/1.0:lsa;lsb/1.0:lsb;lsc/1.0:lsc;lsd/1.0:lsd;lsd/1.0:lsd;lse/1.0:lse;lsf/1.0:lsf;lsg/1.0:lsg;lse/1.0:lsh;lse/1.0:lsh;lsi/1.0:lsi;lsj/1.0:lsj;lsk/1.0:lsk;lsl/1.0:lsl;lsm/1.0:lsm;lsn/1.0:lsn;lso/1.0:lso
+with: lsx
+
+Command 'lsx' not found, but there are 17 similar ones.
+
+""",
 ]
         
 

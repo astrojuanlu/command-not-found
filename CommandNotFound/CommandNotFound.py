@@ -175,7 +175,11 @@ class CommandNotFound(object):
     def print_spelling_suggestions(self, word, mispell_packages, mispell_snaps, max_alt=15):
         """ print spelling suggestions for packages and snaps """
         if len(mispell_packages)+len(mispell_snaps) > max_alt:
-            print(_("Command '%s' not found, but there are %s similar ones") % (word, len(mispell_packages)), file=self.output_fd)
+            print("", file=self.output_fd)
+            print(_("Command '%s' not found, but there are %s similar ones.") % (word, len(mispell_packages)), file=self.output_fd)
+            print("", file=self.output_fd)
+            self.output_fd.flush()
+            return
         elif len(mispell_packages)+len(mispell_snaps) > 0:
             print("", file=self.output_fd)
             print(_("Command '%s' not found, did you mean:") % word, file=self.output_fd)
