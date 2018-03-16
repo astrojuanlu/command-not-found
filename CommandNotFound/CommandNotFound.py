@@ -242,33 +242,36 @@ class CommandNotFound(object):
         print("", file=self.output_fd)                    
         self.output_fd.flush()
 
+    def sudo(self):
+        if self.euid != 0 and self.user_can_sudo:
+            return "sudo "
+        return "" 
+
     def advice_multi_deb_package(self, command, packages, snaps):
         self._print_exact_header(command)
+        pad = max([len(s[0]) for s in snaps+packages])
         for package in packages:
             ver = ""
             if package[1]:
-                ver = "%s, " % (package[1])
+                ver = "  # version %s" % (package[1])
             if package[2] in self.sources_list:
-                print("  %s (%sdeb)" % (package[0], ver), file=self.output_fd)
+                print("%sapt install %-*s%s" % (self.sudo(), pad, package[0], ver), file=self.output_fd)
             else:
-                print("  %s (%sdeb)" % (package[0], ver) + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=self.output_fd)
-        print("", file=self.output_fd)
-        if self.euid == 0:
-            print(_("Try: %s <deb name>") % "apt install", file=self.output_fd)
-        elif self.user_can_sudo:
-            print(_("Try: %s <deb name>") % "sudo apt install", file=self.output_fd)
-        else:
+                print("%sapt install %-*s%s" % (self.sudo(), pad, package[0], ver) + " (" + _("You will have to enable component called '%s'") % package[2] + ")", file=self.output_fd)
+        if self.euid != 0 and not self.user_can_sudo:
+            print("", file=self.output_fd)
             print(_("Ask your administrator to install one of them."), file=self.output_fd)
         print("", file=self.output_fd)
         self.output_fd.flush()
 
     def advice_multi_snap_packages(self, command, packages, snaps):
         self._print_exact_header(command)
+        pad = max([len(s[0]) for s in snaps+packages])
         for snap in snaps:
-            ver = " (snap)"
+            ver = ""
             if snap[2]:
-                ver = " (%s, snap)" % snap[2]
-            print("  %s%s" % (snap[0], ver), file=self.output_fd)
+                ver = "  # version %s" % snap[2]
+            print("%ssnap install %-*s%s" % (self.sudo(), pad, snap[0], ver), file=self.output_fd)
         print("", file=self.output_fd)
         print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
         print("", file=self.output_fd)
@@ -276,16 +279,17 @@ class CommandNotFound(object):
 
     def advice_multi_mixed_packages(self, command, packages, snaps):
         self._print_exact_header(command)
+        pad = max([len(s[0]) for s in snaps+packages])
         for snap in snaps:
-            ver=" (snap)"
+            ver=""
             if snap[2]:
-                ver = " (%s, snap)" % snap[2]
-            print("  %s%s" % (snap[0], ver), file=self.output_fd)
+                ver = "  # version %s" % snap[2]
+            print("%ssnap install %-*s%s" % (self.sudo(), pad, snap[0], ver), file=self.output_fd)
         for package in packages:
-            ver=" (deb)"
+            ver=""
             if package[1]:
-                ver = " (%s, deb)" % package[1]
-            print("  %s%s" % (package[0], ver), file=self.output_fd)
+                ver = "  # version %s" % package[1]
+            print("%sapt  install %-*s%s" % (self.sudo(), pad, package[0], ver), file=self.output_fd)
         print("", file=self.output_fd)
         if len(snaps) == 1:
             print(_("See 'snap info %s' for additional versions.") % snaps[0][0], file=self.output_fd)

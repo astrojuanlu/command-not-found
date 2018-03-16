@@ -33,8 +33,8 @@ with: x-aws
 
 Command 'x-aws' not found, but can be installed as:
 
-  aws-cli (2.0, snap)
-  aws (1.0, deb)
+sudo snap install aws-cli  # version 2.0
+sudo apt  install aws      # version 1.0
 
 See 'snap info aws-cli' for additional versions.
 
@@ -47,9 +47,9 @@ with: x-aws
 
 Command 'x-aws' not found, but can be installed as:
 
-  aws-cli (2.0, snap)
-  aws-cli-compat (0.1, snap)
-  aws (1.0, deb)
+sudo snap install aws-cli         # version 2.0
+sudo snap install aws-cli-compat  # version 0.1
+sudo apt  install aws             # version 1.0
 
 See 'snap info <snap name>' for additional versions.
 
@@ -71,10 +71,8 @@ with: x-vi
 
 Command 'x-vi' not found, but can be installed as:
 
-  vim (1.0, deb)
-  neovim (2.0, deb)
-
-Try: sudo apt install <deb name>
+sudo apt install vim     # version 1.0
+sudo apt install neovim  # version 2.0
 
 """,
 """
@@ -107,8 +105,8 @@ with: x-foo
 
 Command 'x-foo' not found, but can be installed as:
 
-  foo1 (1.0, snap)
-  foo2 (2.0, snap)
+sudo snap install foo1  # version 1.0
+sudo snap install foo2  # version 2.0
 
 See 'snap info <snap name>' for additional versions.
 
