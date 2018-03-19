@@ -5,6 +5,9 @@ import shutil
 import tempfile
 import unittest
 
+import logging
+logging.basicConfig(level=logging.DEBUG)
+
 from CommandNotFound.db.creator import DbCreator
 from CommandNotFound.db.db import SqliteDatabase
 
@@ -195,3 +198,18 @@ class DbTestCase(unittest.TestCase):
         for i in range(100):
             self.assertEqual(
                 db.lookup("python2.7"), [("python2.7", "2.7", "main")])
+
+    def test_create_multiple_no_unneeded_creates(self):
+        mock_commands_1 = self.make_mock_commands_file(
+            "bionic_main", mock_commands_bionic)
+        mock_commands_2 = self.make_mock_commands_file(
+            "bionic-proposed_main", mock_commands_bionic_proposed)
+        cre = DbCreator([mock_commands_1, mock_commands_2])
+        dbpath = os.path.join(self.tmpdir, "test.db")
+        cre.create(dbpath)
+        # ensure the metadata file was created
+        self.assertTrue(os.path.exists(dbpath+".metadata"))
+        # ensure the caching works and the db is not created twice
+        st = os.stat(dbpath)
+        cre.create(dbpath)
+        self.assertEqual(st.st_mtime, os.stat(dbpath).st_mtime)

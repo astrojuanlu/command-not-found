@@ -1,5 +1,7 @@
 #!/usr/bin/python3
 
+import errno
+import json
 import logging
 import os
 import sqlite3
@@ -66,18 +68,59 @@ class measure:
         self.stats[self.what] += time.time() - self.now
 
 
+def rm_f(path):
+    try:
+        os.remove(path)
+    except OSError as e:
+        if e.errno != errno.ENOENT:
+            raise
+
+
 class DbCreator:
     def __init__(self, files):
         self.files = files
         self.primary_arch = apt_pkg.get_architectures()[0]
         self.stats = {"total": 0,"total_time": time.time()}
     def create(self, dbname):
+        metadata_file = dbname+".metadata"
+        if not self._db_update_needed(metadata_file):
+            logging.info(
+                "%s does not require an update (inputs unchanged)", dbname)
+            return
         tmpdb = dbname+".tmp"
         with sqlite3.connect(tmpdb) as con:
             con.executescript(create_db_sql)
             self._fill_commands(con)
-        # put in place
+        # remove now stale metadata
+        rm_f(metadata_file)
+        # put database in place
         os.rename(tmpdb, dbname)
+        # add new metadata
+        with open(metadata_file, "w") as fp:
+            json.dump(self._calc_input_metadata(), fp)
+    def _db_update_needed(self, metadata_file):
+        if not os.path.exists(metadata_file):
+            return True
+        try:
+            with open(metadata_file) as fp:
+                meta = json.load(fp)
+            return meta != self._calc_input_metadata()
+        except Exception as e:
+            logging.warning("cannot read %s: %s", metadata_file, e)
+            return True
+    def _calc_input_metadata(self):
+        meta = {}
+        for p in self.files:
+            st = os.stat(p)
+            meta[p] = {
+                'st_ino': st.st_ino,
+                'st_dev': st.st_dev,
+                'st_uid': st.st_uid,
+                'st_gid': st.st_gid,
+                'st_size': st.st_size,
+                'st_mtime': st.st_mtime,
+            }
+        return meta
     def _fill_commands(self, con):
         for f in self.files:
             with open(f) as fp:
