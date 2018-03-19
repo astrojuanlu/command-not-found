@@ -1,8 +1,8 @@
-command-not-found (18.04.0~pre7) UNRELEASED; urgency=medium
+command-not-found (18.04.0~pre7) bionic; urgency=medium
 
   * Only rebuild commands.db if the inputs changed
 
- -- Michael Vogt <michael.vogt@ubuntu.com>  Mon, 19 Mar 2018 11:51:06 +0100
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Mon, 19 Mar 2018 12:03:58 +0100
 
 command-not-found (18.04.0~pre6) bionic; urgency=medium
 
