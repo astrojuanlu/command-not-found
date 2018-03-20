@@ -181,7 +181,12 @@ class DbCreator:
             if tagf.section.get("visible-pkgname"):
                 pkgname = tagf.section["visible-pkgname"]
             version=tagf.section.get("version", "")
+            ignore_commands=set()
+            if tagf.section.get("ignore-commands", ""):
+                ignore_commands=set(tagf.section.get("ignore-commands", "").split(","))
             for command in tagf.section["commands"].split(","):
+                if command in ignore_commands:
+                    continue
                 # see if we have the command already
                 with measure("sql_already_db", self.stats):
                     already_in_db=self._in_db(con, command, pkgname)

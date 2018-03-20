@@ -59,6 +59,10 @@ visible-pkgname: python2.7
 version: 2.7
 commands: python2.7
 
+name: foo
+version: 3.0
+commands: foo-cmd,ignore-me
+ignore-commands: ignore-me
 """
 
 mock_commands_bionic_universe = """suite: bionic
@@ -213,3 +217,16 @@ class DbTestCase(unittest.TestCase):
         st = os.stat(dbpath)
         cre.create(dbpath)
         self.assertEqual(st.st_mtime, os.stat(dbpath).st_mtime)
+
+    def test_create_honors_ignore_comamnds(self):
+        mock_commands_file = self.make_mock_commands_file(
+            "bionic_main", mock_commands_bionic)
+        cre = DbCreator([mock_commands_file])
+        dbpath = os.path.join(self.tmpdir, "test.db")
+        cre.create(dbpath)
+        # validate content
+        db = SqliteDatabase(dbpath)
+        # ignore-commands is correctly handled
+        self.assertEqual(
+            db.lookup("foo-cmd"), [("foo", "3.0", "main")])
+        self.assertEqual(db.lookup("igore-me"), [])
