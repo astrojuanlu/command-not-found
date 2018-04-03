@@ -20,7 +20,7 @@ test: single snap advise
 snaps: spotify/1.0:x-spotify
 with: x-spotify
 
-Command 'x-spotify' not found, but can be installed as:
+Command 'x-spotify' not found, but can be installed with:
 
 sudo snap install spotify
 
@@ -31,9 +31,9 @@ debs: aws/1.0:x-aws,other-cmd
 snaps: aws-cli/2.0:x-aws
 with: x-aws
 
-Command 'x-aws' not found, but can be installed as:
+Command 'x-aws' not found, but can be installed with:
 
-sudo snap install aws-cli  # version 2.0
+sudo snap install aws-cli  # version 2.0, or
 sudo apt  install aws      # version 1.0
 
 See 'snap info aws-cli' for additional versions.
@@ -45,9 +45,9 @@ debs: aws/1.0:x-aws,other-cmd
 snaps: aws-cli/2.0:x-aws;aws-cli-compat/0.1:x-aws
 with: x-aws
 
-Command 'x-aws' not found, but can be installed as:
+Command 'x-aws' not found, but can be installed with:
 
-sudo snap install aws-cli         # version 2.0
+sudo snap install aws-cli         # version 2.0, or
 sudo snap install aws-cli-compat  # version 0.1
 sudo apt  install aws             # version 1.0
 
@@ -59,7 +59,7 @@ test: single advise deb
 debs: pylint/1.0:x-pylint
 with: x-pylint
 
-Command 'x-pylint' not found, but can be installed as:
+Command 'x-pylint' not found, but can be installed with:
 
 sudo apt install pylint
 
@@ -69,9 +69,9 @@ test: multi advise debs
 debs: vim/1.0:x-vi;neovim/2.0:x-vi
 with: x-vi
 
-Command 'x-vi' not found, but can be installed as:
+Command 'x-vi' not found, but can be installed with:
 
-sudo apt install vim     # version 1.0
+sudo apt install vim     # version 1.0, or
 sudo apt install neovim  # version 2.0
 
 """,
@@ -93,7 +93,7 @@ test: single advise snaps
 snaps: spotify/1.0:x-spotify
 with: x-spotify
 
-Command 'x-spotify' not found, but can be installed as:
+Command 'x-spotify' not found, but can be installed with:
 
 sudo snap install spotify
 
@@ -103,9 +103,9 @@ test: multi advise snaps
 snaps: foo1/1.0:x-foo;foo2/2.0:x-foo
 with: x-foo
 
-Command 'x-foo' not found, but can be installed as:
+Command 'x-foo' not found, but can be installed with:
 
-sudo snap install foo1  # version 1.0
+sudo snap install foo1  # version 1.0, or
 sudo snap install foo2  # version 2.0
 
 See 'snap info <snap name>' for additional versions.

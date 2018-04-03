@@ -1,9 +1,12 @@
-command-not-found (18.04.0~pre9) UNRELEASED; urgency=medium
+command-not-found (18.04.0) UNRELEASED; urgency=medium
 
   * support "ignore-commands" tags to support blacklisting certain
     commands
+  * update advise to print "but can be installed with:"
+  * when multiple versions are found, write the first version as:
+    "# version 1.0, or" (i.e. append ", or")
 
- -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 20 Mar 2018 12:29:49 +0100
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 03 Apr 2018 11:54:19 +0200
 
 command-not-found (18.04.0~pre8) bionic; urgency=medium
 

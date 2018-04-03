@@ -209,7 +209,7 @@ class CommandNotFound(object):
 
     def _print_exact_header(self, command):
         print(file=self.output_fd)
-        print(_("Command '%(command)s' not found, but can be installed as:") % {
+        print(_("Command '%(command)s' not found, but can be installed with:") % {
             'command': command}, file=self.output_fd)
         print(file=self.output_fd)
 
@@ -250,10 +250,13 @@ class CommandNotFound(object):
     def advice_multi_deb_package(self, command, packages, snaps):
         self._print_exact_header(command)
         pad = max([len(s[0]) for s in snaps+packages])
-        for package in packages:
+        for i, package in enumerate(packages):
             ver = ""
             if package[1]:
-                ver = "  # version %s" % (package[1])
+                if i == 0 and len(package) > 1:
+                    ver = "  # version %s, or" % (package[1])
+                else:
+                    ver = "  # version %s" % (package[1])
             if package[2] in self.sources_list:
                 print("%sapt install %-*s%s" % (self.sudo(), pad, package[0], ver), file=self.output_fd)
             else:
@@ -267,10 +270,13 @@ class CommandNotFound(object):
     def advice_multi_snap_packages(self, command, packages, snaps):
         self._print_exact_header(command)
         pad = max([len(s[0]) for s in snaps+packages])
-        for snap in snaps:
+        for i, snap in enumerate(snaps):
             ver = ""
             if snap[2]:
-                ver = "  # version %s" % snap[2]
+                if i == 0 and len(snaps) > 0:
+                    ver = "  # version %s, or" % snap[2]
+                else:
+                    ver = "  # version %s" % snap[2]
             print("%ssnap install %-*s%s" % (self.sudo(), pad, snap[0], ver), file=self.output_fd)
         print("", file=self.output_fd)
         print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
@@ -280,10 +286,13 @@ class CommandNotFound(object):
     def advice_multi_mixed_packages(self, command, packages, snaps):
         self._print_exact_header(command)
         pad = max([len(s[0]) for s in snaps+packages])
-        for snap in snaps:
+        for i, snap in enumerate(snaps):
             ver=""
             if snap[2]:
-                ver = "  # version %s" % snap[2]
+                if i == 0:
+                    ver = "  # version %s, or" % snap[2]
+                else:
+                    ver = "  # version %s" % snap[2]
             print("%ssnap install %-*s%s" % (self.sudo(), pad, snap[0], ver), file=self.output_fd)
         for package in packages:
             ver=""
