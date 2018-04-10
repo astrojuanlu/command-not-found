@@ -366,5 +366,13 @@ class CommandNotFound(object):
         elif len(packages) > 0 and len(snaps) > 0:
             self.advice_multi_mixed_packages(command, packages, snaps)
 
+        # python is special, on 18.04 and newer python2 is no longer installed
+        # which means there is no "python" binary. However python3 is installed
+        # by default. So in addition to the advise how to install it from the
+        # repo also add information that python3 is already installed.
+        if command == "python" and os.path.exists("/usr/bin/python3"):
+            print("You also have python3 installed, you can run 'python3' instead.")
+            print("")
+
         return (len(packages) > 0 or len(snaps) > 0 or
                 len(mispell_snaps) > 0 or len(mispell_packages) > 0)
