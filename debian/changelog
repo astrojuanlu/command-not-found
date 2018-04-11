@@ -1,9 +1,10 @@
-command-not-found (18.04.1) UNRELEASED; urgency=medium
+command-not-found (18.04.1) bionic; urgency=medium
 
   * CommandNotFound/CommandNotFound.py:
     - add special case for "python" when "python3" is already installed
+    - update static commands data
 
- -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 10 Apr 2018 11:15:33 +0200
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Wed, 11 Apr 2018 09:59:20 +0200
 
 command-not-found (18.04.0) bionic; urgency=medium
 
