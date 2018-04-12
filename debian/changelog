@@ -5,7 +5,7 @@ command-not-found (18.04.1) bionic; urgency=medium
     - update static commands data deb packaging
     - update static commands data
 
- -- Michael Vogt <michael.vogt@ubuntu.com>  Wed, 11 Apr 2018 09:59:20 +0200
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Thu, 12 Apr 2018 09:53:10 +0200
 
 command-not-found (18.04.0) bionic; urgency=medium
 
