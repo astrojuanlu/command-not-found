@@ -17,7 +17,8 @@ override_dh_auto_build:
 	# strip off version information - this will be outdated anyway
 	# (this entire thing goes away once Commands-* is stored on the
 	#  archive server)
-	find dists/ -name "Commands-*" -exec sed -i '/^version:/d' {} \;
+	find CommandNotFound/db/dists -name "Commands-*" -exec sed -i '/^version:/d' {} \;
+
 	# build the binary database for the current architecture
 	(cd CommandNotFound/db;  \
 	 ./creator.py commands.db ./dists/*/*/*/Commands-*; \
