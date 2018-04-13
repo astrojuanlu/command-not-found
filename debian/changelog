@@ -1,3 +1,10 @@
+command-not-found (18.04.2) UNRELEASED; urgency=medium
+
+  * Drop unused python2 python-commandnotfound package (LP: #1763082)
+  * Build with pybuild to simplify debian/rules
+
+ -- Jeremy Bicha <jbicha@ubuntu.com>  Fri, 13 Apr 2018 10:12:03 -0400
+
 command-not-found (18.04.1) bionic; urgency=medium
 
   * CommandNotFound/CommandNotFound.py:

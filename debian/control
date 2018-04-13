@@ -5,21 +5,15 @@ Maintainer: Michael Vogt <michael.vogt@ubuntu.com>
 XSBC-Original-Maintainer: Zygmunt Krynicki <zkrynicki@gmail.com>
 Build-Depends: debhelper (>= 8),
                devscripts,
+               dh-python,
                intltool,
-               pyflakes,
                pyflakes3,
-               python,
-               python-apt,
-               python-dev,
-               python-distutils-extra,
                python3-all,
                python3-apt,
-               python3-dev,
                python3-distutils-extra
 Standards-Version: 3.9.4
 XS-Vcs-Bzr: http://launchpad.net/~ubuntu-core-dev/command-not-found/ubuntu
 X-Python3-Version: >= 3.2
-X-Python-Version: >= 2.7
 
 Package: command-not-found
 Architecture: all
@@ -48,17 +42,3 @@ Depends: command-not-found-data (= ${binary:Version}),
          ${python3:Depends}
 Description: Python 3 bindings for command-not-found.
  This package will install the Python 3 library for command_not_found tool.
-
-Package: python-commandnotfound
-Section: python
-Architecture: all
-Depends: command-not-found-data,
-         lsb-release,
-         python-apt,
-         python-gdbm,
-         ${misc:Depends},
-         ${python:Depends}
-Breaks: command-not-found (<< 0.3ubuntu7)
-Replaces: command-not-found (<< 0.3ubuntu7)
-Description: Python 2 bindings for command-not-found.
- This package will install Python 2 library for command_not_found tool.
