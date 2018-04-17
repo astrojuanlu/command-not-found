@@ -51,7 +51,7 @@ sudo snap install aws-cli         # version 2.0, or
 sudo snap install aws-cli-compat  # version 0.1
 sudo apt  install aws             # version 1.0
 
-See 'snap info <snap name>' for additional versions.
+See 'snap info <snapname>' for additional versions.
 
 """,
 """
@@ -108,7 +108,7 @@ Command 'x-foo' not found, but can be installed with:
 sudo snap install foo1  # version 1.0, or
 sudo snap install foo2  # version 2.0
 
-See 'snap info <snap name>' for additional versions.
+See 'snap info <snapname>' for additional versions.
 
 """,
 """
@@ -122,7 +122,7 @@ Command 'x-awsX' not found, did you mean:
   command 'x-aws' from snap aws-cli (2.0)
   command 'x-aws' from deb aws (1.0)
 
-See 'snap info <snap name>' for additional versions.
+See 'snap info <snapname>' for additional versions.
 
 """,
 """

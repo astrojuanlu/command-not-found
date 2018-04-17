@@ -198,7 +198,7 @@ class CommandNotFound(object):
                 print(_("  command '%s' from deb %s%s") % (command, package, ver), file=self.output_fd)
         print("", file=self.output_fd)
         if len(mispell_snaps) > 0:
-            print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
+            print(_("See 'snap info <snapname>' for additional versions."), file=self.output_fd)
         elif len(mispell_packages) > 0:
             if self.user_can_sudo:
                 print(_("Try: %s <deb name>") % "sudo apt install", file=self.output_fd)
@@ -279,7 +279,7 @@ class CommandNotFound(object):
                     ver = "  # version %s" % snap[2]
             print("%ssnap install %-*s%s" % (self.sudo(), pad, snap[0], ver), file=self.output_fd)
         print("", file=self.output_fd)
-        print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
+        print(_("See 'snap info <snapname>' for additional versions."), file=self.output_fd)
         print("", file=self.output_fd)
         self.output_fd.flush()
 
@@ -303,7 +303,7 @@ class CommandNotFound(object):
         if len(snaps) == 1:
             print(_("See 'snap info %s' for additional versions.") % snaps[0][0], file=self.output_fd)
         else:
-            print(_("See 'snap info <snap name>' for additional versions."), file=self.output_fd)
+            print(_("See 'snap info <snapname>' for additional versions."), file=self.output_fd)
         print("", file=self.output_fd)
         self.output_fd.flush()
         

@@ -1,3 +1,9 @@
+command-not-found (18.04.3) UNRELEASED; urgency=medium
+
+  * Change <snap name> to <snapname> (LP: #1764413)
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 17 Apr 2018 08:22:35 +0200
+
 command-not-found (18.04.2) bionic; urgency=medium
 
   * Drop unused python2 python-commandnotfound package (LP: #1763082)
