@@ -1,6 +1,7 @@
-command-not-found (18.04.3) UNRELEASED; urgency=medium
+command-not-found (18.04.3) bionic; urgency=medium
 
   * Change <snap name> to <snapname> (LP: #1764413)
+  * Update static commands data
 
  -- Michael Vogt <michael.vogt@ubuntu.com>  Tue, 17 Apr 2018 08:22:35 +0200
 
