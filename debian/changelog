@@ -1,3 +1,10 @@
+command-not-found (18.04.4) UNRELEASED; urgency=medium
+
+  * Ensure /snap/bin is in PATH when checking for commands
+    (LP: #1769088)
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Fri, 04 May 2018 09:54:47 +0200
+
 command-not-found (18.04.3) bionic; urgency=medium
 
   * Change <snap name> to <snapname> (LP: #1764413)

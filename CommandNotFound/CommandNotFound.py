@@ -61,6 +61,7 @@ class CommandNotFound(object):
     max_len = 256
     
     prefixes = (
+        "/snap/bin",
         "/bin",
         "/usr/bin",
         "/usr/local/bin",
