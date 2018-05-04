@@ -1,4 +1,4 @@
-command-not-found (18.04.4) UNRELEASED; urgency=medium
+command-not-found (18.04.4) bionic; urgency=medium
 
   * Ensure /snap/bin is in PATH when checking for commands
     (LP: #1769088)
