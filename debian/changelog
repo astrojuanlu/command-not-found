@@ -1,9 +1,15 @@
-command-not-found (18.04.4) bionic; urgency=medium
+command-not-found (18.04.5) bionic; urgency=medium
 
   * Ensure /snap/bin is in PATH when checking for commands
     (LP: #1769088)
 
- -- Michael Vogt <michael.vogt@ubuntu.com>  Fri, 04 May 2018 09:54:47 +0200
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Sat, 05 May 2018 08:41:03 +0200
+
+command-not-found (18.04.4) bionic; urgency=medium
+
+  * Refresh the command indices.
+
+ -- Steve Langasek <steve.langasek@ubuntu.com>  Mon, 23 Apr 2018 15:14:35 -0700
 
 command-not-found (18.04.3) bionic; urgency=medium
 
