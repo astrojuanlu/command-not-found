@@ -1,3 +1,9 @@
+command-not-found (18.10.0~pre1) cosmic; urgency=medium
+
+  * first cosmic build
+
+ -- Michael Vogt <michael.vogt@ubuntu.com>  Mon, 07 May 2018 07:35:23 +0200
+
 command-not-found (18.04.5) bionic; urgency=medium
 
   * Ensure /snap/bin is in PATH when checking for commands
