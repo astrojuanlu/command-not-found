@@ -24,7 +24,10 @@ Command-not-found will for the following data sources:
 The datasource (1) is generated from data found on the archive server
 in deb822 format. The data is generated via
 https://code.launchpad.net/~mvo/command-not-found-extractor/+git/command-not-found-extractor
-and is downloaded via `apt update`.
+and is downloaded via `apt update`. The extractions runs as a juju
+charm controlled by the Canonical IS team. The charm is based on
+https://code.launchpad.net/~mvo/+git/cnf-extractor-charm and was
+deployed (via a private IS branch) in RT#109477.
 
 The datasource (2) is generated via a static `command-not-found-data`
 deb package. It is less rich and dynamic than (1) and should be
