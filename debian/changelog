@@ -1,3 +1,11 @@
+command-not-found (19.10.0) eoan; urgency=medium
+
+  * If the database is absent, do not crash with a backtrace, but tell the
+    user to run apt update.
+  * Remove the command-not-found-data package (LP: #1844651)
+
+ -- Julian Andres Klode <juliank@ubuntu.com>  Mon, 07 Oct 2019 17:08:21 +0200
+
 command-not-found (18.10.0~pre2) cosmic; urgency=medium
 
   * Update data for state as of release.  LP: #1802462.

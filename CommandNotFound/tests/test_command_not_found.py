@@ -8,6 +8,7 @@ import shutil
 import tempfile
 import unittest
 
+import CommandNotFound.CommandNotFound as CommandNotFound_Module
 from CommandNotFound.CommandNotFound import (
     CommandNotFound,
     SqliteDatabase,
@@ -147,6 +148,7 @@ class CommandNotFoundOutputTest(unittest.TestCase):
 
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
+        self.mock_db()
         self.cnf = CommandNotFound()
         self.cnf.snap_cmd = os.path.join(self.tmpdir, "mock-snap-cmd-%i")
         # FIXME: add this to the test spec to test the outputs for uid=0/1000
@@ -156,6 +158,16 @@ class CommandNotFoundOutputTest(unittest.TestCase):
 
     def tearDown(self):
         shutil.rmtree(self.tmpdir)
+
+    def mock_db(self):
+        """Create an empty database and point c-n-f to it."""
+        self.tmpdir = tempfile.mkdtemp()
+        mock_commands_file = os.path.join(self.tmpdir, "Commands-all")
+        with open(mock_commands_file, "w"):
+            pass
+        col = DbCreator([mock_commands_file])
+        col.create(os.path.join(self.tmpdir, "test.db"))
+        CommandNotFound_Module.dbpath = os.path.join(self.tmpdir, "test.db")
 
     def set_mock_snap_cmd_json(self, json):
         with open(self.cnf.snap_cmd, "w") as fp:

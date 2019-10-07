@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2012-05-31 20:07+0300\n"
+"POT-Creation-Date: 2019-10-07 13:33+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,134 +17,144 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ../CommandNotFound/CommandNotFound.py:134
-#, python-format
-msgid "No command '%s' found, but there are %s similar ones"
-msgstr ""
-
-#: ../CommandNotFound/CommandNotFound.py:136
-#, python-format
-msgid "No command '%s' found, did you mean:"
-msgstr ""
-
-#: ../CommandNotFound/CommandNotFound.py:138
-#, python-format
-msgid " Command '%s' from package '%s' (%s)"
-msgstr ""
-
-#: ../CommandNotFound/CommandNotFound.py:197
+#: ../CommandNotFound/CommandNotFound.py:156
 msgid "Do you want to install it? (N/y)"
 msgstr ""
 
-#: ../CommandNotFound/CommandNotFound.py:201
+#: ../CommandNotFound/CommandNotFound.py:165
 msgid "y"
 msgstr ""
 
-#: ../CommandNotFound/CommandNotFound.py:228
+#: ../CommandNotFound/CommandNotFound.py:178
+#, python-format
+msgid "Command '%s' not found, but there are %s similar ones."
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:184
+#, python-format
+msgid "Command '%s' not found, did you mean:"
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:191
+#, python-format
+msgid "  command '%s' from snap %s%s"
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:197
+#, python-format
+msgid "  command '%s' from deb %s%s"
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:200
+#: ../CommandNotFound/CommandNotFound.py:281
+#: ../CommandNotFound/CommandNotFound.py:305
+msgid "See 'snap info <snapname>' for additional versions."
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:203
+#: ../CommandNotFound/CommandNotFound.py:205
+#, python-format
+msgid "Try: %s <deb name>"
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:211
+#, python-format
+msgid "Command '%(command)s' not found, but can be installed with:"
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:224
+#: ../CommandNotFound/CommandNotFound.py:238
+msgid "Please ask your administrator."
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:240
+#, python-format
+msgid "You will have to enable the component called '%s'"
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:262
+#, python-format
+msgid "You will have to enable component called '%s'"
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:265
+msgid "Ask your administrator to install one of them."
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:303
+#, python-format
+msgid "See 'snap info %s' for additional versions."
+msgstr ""
+
+#: ../CommandNotFound/CommandNotFound.py:330
 #, python-format
 msgid "Command '%(command)s' is available in '%(place)s'"
 msgstr ""
 
-#: ../CommandNotFound/CommandNotFound.py:230
+#: ../CommandNotFound/CommandNotFound.py:332
 #, python-format
 msgid "Command '%(command)s' is available in the following places"
 msgstr ""
 
-#: ../CommandNotFound/CommandNotFound.py:235
+#: ../CommandNotFound/CommandNotFound.py:337
 #, python-format
 msgid ""
 "The command could not be located because '%s' is not included in the PATH "
 "environment variable."
 msgstr ""
 
-#: ../CommandNotFound/CommandNotFound.py:237
+#: ../CommandNotFound/CommandNotFound.py:339
 msgid ""
 "This is most likely caused by the lack of administrative privileges "
 "associated with your user account."
 msgstr ""
 
-#: ../CommandNotFound/CommandNotFound.py:252
-#, python-format
-msgid "The program '%s' is currently not installed. "
-msgstr ""
-
-#: ../CommandNotFound/CommandNotFound.py:254
-#: ../CommandNotFound/CommandNotFound.py:258
-msgid "You can install it by typing:"
-msgstr ""
-
-#: ../CommandNotFound/CommandNotFound.py:262
-#, python-format
-msgid ""
-"To run '%(command)s' please ask your administrator to install the package "
-"'%(package)s'"
-msgstr ""
-
-#: ../CommandNotFound/CommandNotFound.py:264
-#, python-format
-msgid "You will have to enable the component called '%s'"
-msgstr ""
-
-#: ../CommandNotFound/CommandNotFound.py:267
-#, python-format
-msgid "The program '%s' can be found in the following packages:"
-msgstr ""
-
-#: ../CommandNotFound/CommandNotFound.py:272
-#, python-format
-msgid "You will have to enable component called '%s'"
-msgstr ""
-
-#: ../CommandNotFound/CommandNotFound.py:274
-#: ../CommandNotFound/CommandNotFound.py:276
-#, python-format
-msgid "Try: %s <selected package>"
-msgstr ""
-
-#: ../CommandNotFound/CommandNotFound.py:278
-msgid "Ask your administrator to install one of them"
-msgstr ""
-
-#: ../command-not-found:59
+#: ../command-not-found:77
 #, c-format
 msgid "%prog [options] <command-name>"
 msgstr ""
 
-#: ../command-not-found:62
+#: ../command-not-found:80
 msgid "use this path to locate data fields"
 msgstr ""
 
-#: ../command-not-found:65
+#: ../command-not-found:83
 msgid "ignore local binaries and display the available packages"
 msgstr ""
 
-#: ../command-not-found:68
+#: ../command-not-found:86
 msgid "don't print '<command-name>: command not found'"
 msgstr ""
 
-#: ../command-not-found:75
+#: ../command-not-found:92
+msgid ""
+"Could not find command-not-found database. Run sudo apt update to populate "
+"it."
+msgstr ""
+
+#: ../command-not-found:93 ../command-not-found:96
 #, c-format
 msgid "%s: command not found"
 msgstr ""
 
-#: ../CommandNotFound/util.py:20
+#: ../CommandNotFound/util.py:25
 msgid "Sorry, command-not-found has crashed! Please file a bug report at:"
 msgstr ""
 
-#: ../CommandNotFound/util.py:22
+#: ../CommandNotFound/util.py:27
 msgid "Please include the following information with the report:"
 msgstr ""
 
-#: ../CommandNotFound/util.py:24
+#: ../CommandNotFound/util.py:29
 #, python-format
 msgid "command-not-found version: %s"
 msgstr ""
 
-#: ../CommandNotFound/util.py:25
+#: ../CommandNotFound/util.py:30
 #, python-format
 msgid "Python version: %d.%d.%d %s %d"
 msgstr ""
 
-#: ../CommandNotFound/util.py:31
+#: ../CommandNotFound/util.py:36
 msgid "Exception information:"
 msgstr ""
