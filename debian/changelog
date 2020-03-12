@@ -1,3 +1,10 @@
+command-not-found (20.04.0) focal; urgency=medium
+
+  * Special case python -> python3, using existing translated strings. LP:
+    #1306682, LP: #1863532
+
+ -- Dimitri John Ledkov <xnox@ubuntu.com>  Thu, 12 Mar 2020 13:10:32 +0000
+
 command-not-found (19.10.0) eoan; urgency=medium
 
   * If the database is absent, do not crash with a backtrace, but tell the
