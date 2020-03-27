@@ -1,3 +1,10 @@
+command-not-found (20.04.1) focal; urgency=medium
+
+  * Special case python -> python3, with extra advert of
+    python-is-python3.
+
+ -- Dimitri John Ledkov <xnox@ubuntu.com>  Fri, 27 Mar 2020 11:01:51 +0000
+
 command-not-found (20.04.0) focal; urgency=medium
 
   * Special case python -> python3, using existing translated strings. LP:

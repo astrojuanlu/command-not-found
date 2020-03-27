@@ -352,9 +352,11 @@ class CommandNotFound(object):
         # people to use python3 only, and command-not-found depends on
         # python3, so must be available
         if command == "python":
+            print("")
             print(_("Command '%s' not found, did you mean:") % command, file=self.output_fd)
             print("")
             print(_("  command '%s' from deb %s%s") % ("python3", "python3", ""), file=self.output_fd)
+            print(_("  command '%s' from deb %s%s") % ("python ", "python-is-python3", ""), file=self.output_fd)
             print("")
             return True
         
