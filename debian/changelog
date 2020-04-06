@@ -1,3 +1,9 @@
+command-not-found (20.04.2) focal; urgency=medium
+
+  * Having a command in quotes with a space after it isn't very tasteful.
+
+ -- Brian Murray <brian@ubuntu.com>  Mon, 06 Apr 2020 12:52:58 -0700
+
 command-not-found (20.04.1) focal; urgency=medium
 
   * Special case python -> python3, with extra advert of

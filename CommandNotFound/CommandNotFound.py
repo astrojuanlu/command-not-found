@@ -356,7 +356,7 @@ class CommandNotFound(object):
             print(_("Command '%s' not found, did you mean:") % command, file=self.output_fd)
             print("")
             print(_("  command '%s' from deb %s%s") % ("python3", "python3", ""), file=self.output_fd)
-            print(_("  command '%s' from deb %s%s") % ("python ", "python-is-python3", ""), file=self.output_fd)
+            print(_("  command '%s' from deb %s%s") % ("python", "python-is-python3", ""), file=self.output_fd)
             print("")
             return True
         
