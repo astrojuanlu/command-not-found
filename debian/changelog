@@ -1,3 +1,9 @@
+command-not-found (20.04.3) groovy; urgency=medium
+
+  * Condense all output, drop all empty new lines. LP: #1875501
+
+ -- Dimitri John Ledkov <xnox@ubuntu.com>  Wed, 27 May 2020 10:50:21 +0100
+
 command-not-found (20.04.2) focal; urgency=medium
 
   * Having a command in quotes with a space after it isn't very tasteful.
