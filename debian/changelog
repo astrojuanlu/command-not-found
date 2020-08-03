@@ -1,3 +1,10 @@
+command-not-found (20.10.1) groovy; urgency=medium
+
+  * Avoid crash if tmpdb is locked. Skip execution and let the other process
+    do its job. (LP: #1875760)
+
+ -- Lukas Märdian <lukas.maerdian@canonical.com>  Mon, 03 Aug 2020 13:06:59 +0200
+
 command-not-found (20.10.0) groovy; urgency=medium
 
   * zsh: Do not pass --no-failure-msg, non-existing commands were not getting
