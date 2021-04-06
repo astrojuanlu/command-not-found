@@ -22,6 +22,8 @@ if __name__ == "__main__":
 
     command_files = glob.glob("/var/lib/apt/lists/*Commands-*")
     if len(command_files) > 0:
+        umask = os.umask(0o22)
         col = DbCreator(command_files)
         col.create(db)
+        os.umask(umask)
 
