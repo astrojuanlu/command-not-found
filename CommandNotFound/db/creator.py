@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import sqlite3
+import subprocess
 import sys
 import time
 
@@ -134,8 +135,11 @@ class DbCreator:
         return meta
     def _fill_commands(self, con):
         for f in self.files:
-            with open(f) as fp:
-                self._parse_single_commands_file(con, fp)
+            with subprocess.Popen(["/usr/lib/apt/apt-helper", "cat-file", f], stdout=subprocess.PIPE) as sub:
+                self._parse_single_commands_file(con, sub.stdout)
+                if sub.wait() != 0:
+                    raise subprocess.CalledProcessError(returncode=sub.returncode, 
+                                                         cmd="/usr/lib/apt/apt-helper cat-file {}".format(f))
         self.stats["total_time"] = time.time() - self.stats["total_time"]
         logging.info("processed %i packages in %.2fs" % (
             self.stats["total"], self.stats["total_time"]))
