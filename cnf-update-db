@@ -31,4 +31,7 @@ if __name__ == "__main__":
         col = DbCreator(command_files)
         col.create(db)
         os.umask(umask)
+    else:
+        print("Could not find any command metadata")
+        print("Please run 'apt update' before using this command.")
 
