@@ -14,7 +14,6 @@ Build-Depends: debhelper-compat (= 11),
 Standards-Version: 3.9.4
 Vcs-Git: https://git.launchpad.net/ubuntu/+source/command-not-found 
 Vcs-Browser: https://code.launchpad.net/ubuntu/+source/command-not-found
-X-Python3-Version: >= 3.2
 
 Package: command-not-found
 Architecture: all
