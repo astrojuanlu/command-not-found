@@ -3,7 +3,7 @@ Section: admin
 Priority: optional
 Maintainer: Michael Vogt <michael.vogt@ubuntu.com>
 XSBC-Original-Maintainer: Zygmunt Krynicki <zkrynicki@gmail.com>
-Build-Depends: debhelper (>= 8),
+Build-Depends: debhelper-compat (= 11),
                devscripts,
                dh-python,
                intltool,
