@@ -12,7 +12,8 @@ Build-Depends: debhelper (>= 8),
                python3-apt,
                python3-distutils-extra
 Standards-Version: 3.9.4
-XS-Vcs-Bzr: http://launchpad.net/~ubuntu-core-dev/command-not-found/ubuntu
+Vcs-Git: https://git.launchpad.net/ubuntu/+source/command-not-found 
+Vcs-Browser: https://code.launchpad.net/ubuntu/+source/command-not-found
 X-Python3-Version: >= 3.2
 
 Package: command-not-found
