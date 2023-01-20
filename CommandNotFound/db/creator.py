@@ -20,6 +20,7 @@ component_priorities = {
     'main': 120,
     'universe': 100,
     'contrib': 80,
+    'non-free-firmware': 60,
     'restricted': 60,
     'non-free': 40,
     'multiverse': 20,
