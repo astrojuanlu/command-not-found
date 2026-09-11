@@ -119,10 +119,14 @@ class CommandNotFound(object):
             logging.debug("cannot decoding json: %s" % e)
             return [], []
         for snap in snaps:
+            confinement = snap.get("Confinement")
+            channels = snap.get("Channels")
             if snap["Command"] == command:
-                exact_result.append((snap["Snap"], snap["Command"], snap.get("Version")))
+                exact_result.append((snap["Snap"], snap["Command"],
+                                     snap.get("Version"), confinement, channels))
             else:
-                mispell_result.append((snap["Command"], snap["Snap"], snap.get("Version")))
+                mispell_result.append((snap["Command"], snap["Snap"],
+                                       snap.get("Version"), confinement, channels))
         return exact_result, mispell_result
     
     def getBlacklist(self):
@@ -183,7 +187,7 @@ class CommandNotFound(object):
             return
         elif len(mispell_packages)+len(mispell_snaps) > 0:
             print(_("Command '%s' not found, did you mean:") % word, file=self.output_fd)
-            for (command, snap, ver) in mispell_snaps:
+            for (command, snap, ver, conf, channels) in mispell_snaps:
                 if ver:
                     ver = " (%s)" % ver
                 else:
@@ -204,6 +208,22 @@ class CommandNotFound(object):
                 print(_("Try: %s <deb name>") % "apt install", file=self.output_fd)
         self.output_fd.flush()
 
+    def _snap_install_flags(self, confinement, channels):
+        """Return (flags_string, has_strict_alternative) for a snap.
+
+        When the snap uses classic confinement and a strictly-confined
+        alternative channel exists, suggest --channel=<that-channel>
+        instead of --classic so the user can avoid classic confinement.
+        """
+        if confinement == "classic":
+            if channels:
+                strict_channels = [ch for ch in channels
+                                   if ch.get("Confinement") != "classic"]
+                if strict_channels:
+                    return " --channel=%s" % strict_channels[0]["Name"], True
+            return " --classic", False
+        return "", False
+
     def _print_exact_header(self, command):
         print(_("Command '%(command)s' not found, but can be installed with:") % {
             'command': command}, file=self.output_fd)
@@ -211,13 +231,16 @@ class CommandNotFound(object):
     def advice_single_snap_package(self, command, packages, snaps):
         self._print_exact_header(command)
         snap = snaps[0]
+        flags, has_alt = self._snap_install_flags(snap[3], snap[4])
         if self.euid == 0:
-            print("snap install %s" % snap[0], file=self.output_fd)
+            print("snap install %s%s" % (snap[0], flags), file=self.output_fd)
         elif self.user_can_sudo:
-            print("sudo snap install %s" % snap[0], file=self.output_fd)
+            print("sudo snap install %s%s" % (snap[0], flags), file=self.output_fd)
         else:
-            print("snap install %s" % snap[0], file=self.output_fd)
+            print("snap install %s%s" % (snap[0], flags), file=self.output_fd)
             print(_("Please ask your administrator."))
+        if has_alt:
+            print(_("See 'snap info %s' for additional versions.") % snap[0], file=self.output_fd)
         self.output_fd.flush()
         
     def advice_single_deb_package(self, command, packages, snaps):
@@ -268,7 +291,8 @@ class CommandNotFound(object):
                     ver = "  # version %s, or" % snap[2]
                 else:
                     ver = "  # version %s" % snap[2]
-            print("%ssnap install %-*s%s" % (self.sudo(), pad, snap[0], ver), file=self.output_fd)
+            flags, _has_alt = self._snap_install_flags(snap[3], snap[4])
+            print("%ssnap install %-*s%s%s" % (self.sudo(), pad, snap[0], flags, ver), file=self.output_fd)
         print(_("See 'snap info <snapname>' for additional versions."), file=self.output_fd)
         self.output_fd.flush()
 
@@ -282,7 +306,8 @@ class CommandNotFound(object):
                     ver = "  # version %s, or" % snap[2]
                 else:
                     ver = "  # version %s" % snap[2]
-            print("%ssnap install %-*s%s" % (self.sudo(), pad, snap[0], ver), file=self.output_fd)
+            flags, _has_alt = self._snap_install_flags(snap[3], snap[4])
+            print("%ssnap install %-*s%s%s" % (self.sudo(), pad, snap[0], flags, ver), file=self.output_fd)
         for package in packages:
             ver=""
             if package[1]:

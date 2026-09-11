@@ -100,6 +100,52 @@ debs: lsa/1.0:lsa;lsb/1.0:lsb;lsc/1.0:lsc;lsd/1.0:lsd;lsd/1.0:lsd;lse/1.0:lse;ls
 with: lsx
 Command 'lsx' not found, but there are 17 similar ones.
 """,
+"""
+test: single classic snap advise
+snaps: go/1.26:x-go
+confinement: go=classic
+with: x-go
+Command 'x-go' not found, but can be installed with:
+sudo snap install go --classic
+""",
+"""
+test: multi snap advise, mixed confinement
+snaps: snap-a/1.0:x-cmd;snap-b/2.0:x-cmd
+confinement: snap-a=classic;snap-b=strict
+with: x-cmd
+Command 'x-cmd' not found, but can be installed with:
+sudo snap install snap-a --classic  # version 1.0, or
+sudo snap install snap-b  # version 2.0
+See 'snap info <snapname>' for additional versions.
+""",
+"""
+test: mixed deb and classic snap advise
+debs: aws/1.0:x-aws,other-cmd
+snaps: go/1.26:x-aws
+confinement: go=classic
+with: x-aws
+Command 'x-aws' not found, but can be installed with:
+sudo snap install go  --classic  # version 1.26, or
+sudo apt  install aws  # version 1.0
+See 'snap info go' for additional versions.
+""",
+"""
+test: snap with strict alternative channel
+snaps: microk8s/1.36:x-microk8s
+confinement: microk8s=classic
+channels: microk8s=1.36-strict/stable|strict,1.35-strict/stable|strict
+with: x-microk8s
+Command 'x-microk8s' not found, but can be installed with:
+sudo snap install microk8s --channel=1.36-strict/stable
+See 'snap info microk8s' for additional versions.
+""",
+"""
+test: classic snap without confinement field, backward compat
+snaps: go/1.26:x-go
+with: x-go
+Command 'x-go' not found, but can be installed with:
+sudo snap install go
+""",
 ]
         
 
@@ -156,6 +202,9 @@ echo '%s'
         # read spec
         lines = spec.split("\n")
         test = "unkown test"
+        snap_specs = []       # list of (name, ver, [cmds])
+        confinement_map = {}  # snap name -> confinement string
+        channels_map = {}     # snap name -> list of {"Name", "Confinement"}
         for i, line in enumerate(lines):
             if line.startswith("debs: "):
                 debs = line[len("debs: "):].split(";")
@@ -169,19 +218,39 @@ echo '%s'
                         self.cnf.db._db[cmd].append( (name, ver, "main") )
             if line.startswith("snaps: "):
                 snaps = line[len("snaps: "):].split(";")
-                mock_json = []
                 for snap in snaps:
                     l = snap.split(":")
                     name, ver = l[0].split("/")
                     cmds = l[1].split(",")
-                    for cmd in cmds:
-                        mock_json.append({"Snap": name, "Command": cmd, "Version": ver})
-                self.set_mock_snap_cmd_json(json.dumps(mock_json))
+                    snap_specs.append((name, ver, cmds))
+            if line.startswith("confinement: "):
+                for entry in line[len("confinement: "):].split(";"):
+                    name, conf = entry.split("=", 1)
+                    confinement_map[name] = conf
+            if line.startswith("channels: "):
+                rest = line[len("channels: "):]
+                snap_name, channel_list = rest.split("=", 1)
+                channels_map[snap_name] = []
+                for ch in channel_list.split(","):
+                    ch_name, ch_conf = ch.split("|", 1)
+                    channels_map[snap_name].append(
+                        {"Name": ch_name, "Confinement": ch_conf})
             if line.startswith("test: "):
                 test = line[len("test: "):]
             if line.startswith("with: "):
                 cmd = line[len("with: "):]
                 break
+        # build mock snap JSON from collected specs
+        mock_json = []
+        for name, ver, cmds in snap_specs:
+            for cmd_item in cmds:
+                entry = {"Snap": name, "Command": cmd_item, "Version": ver}
+                if name in confinement_map:
+                    entry["Confinement"] = confinement_map[name]
+                if name in channels_map:
+                    entry["Channels"] = channels_map[name]
+                mock_json.append(entry)
+        self.set_mock_snap_cmd_json(json.dumps(mock_json))
         expected_output = "\n".join(lines[i+1:])
         # run test
         self.cnf.advise(cmd)
